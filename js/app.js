@@ -24,6 +24,15 @@ const tglPendek = s => { if (!s) return '-'; const d = new Date(s + 'T00:00:00')
 const uidc = p => p + '-' + Math.random().toString(36).slice(2, 10);
 const isAdmin = () => !!S.me && S.me.peran === 'Admin';
 const isPgw = () => !!S.me && S.me.peran === 'Pengawas';
+/** Waka Kurikulum yang juga dijadwalkan mengawasi (tanda "juga mengawasi" di Akun & PIN). */
+const wakaPgw = () => !!S.me && S.me.peran === 'Waka Kurikulum' && !!S.me.juga_pengawas;
+const punyaTugas = () => isPgw() || wakaPgw();
+/** Ruang perlu pengawas pada sesi? Tidak, bila semua jenjang penghuninya kosong (tidak ada tes) di sesi itu. Sesi tanpa mapel sama sekali = semua ruang. */
+function ruangButuh(sid, no) {
+  const m = (D.mapel || []).filter(x => x.id_sesi === sid && String(x.mapel || '').trim()); if (!m.length) return true;
+  const hu = (IX.penR[no] || []); if (!hu.length) return true; const jj = new Set(m.map(x => x.jenjang));
+  return hu.some(x => jj.has((IX.pm[x.id_peserta] || {}).jenjang));
+}
 const bolehKelola = () => !!S.me && ['Admin', 'Waka Kurikulum'].includes(S.me.peran);   // jadwal, pengawas ruang, koreksi laporan, susulan
 const PERAN_LIST = ['Admin', 'Pengawas', 'Kepala Sekolah', 'Waka Kurikulum'];
 const ST = { H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alfa' };
@@ -154,12 +163,13 @@ const NAV = {
   jadwal: { g: 'jadwal', t: 'Jadwal Tes', i: 'cal', s: [['jadwal', 'Sesi & Mapel'], ['pawas', 'Pengawas Ruang']] },
   awas: { g: 'awas', t: 'Pengawasan', i: 'clip', s: [['laporan', 'Laporan Sesi'], ['rekap', 'Rekap & Grafik'], ['susulan', 'Rekap Susulan']] },
   cbt: { g: 'cbt', t: 'CBT', i: 'list', s: [['cbtpaket', 'Paket Ujian'], ['cbtsoal', 'Bank Soal'], ['cbtnilai', 'Nilai & Laporan'], ['cbtpantau', 'Pantau & Reset']] },
+  tugas: { g: 'tugas', t: 'Tugas Mengawasi', i: 'clip', s: [['pjadwal', 'Jadwal Tugas Saya'], ['plapor', 'Kirim Laporan'], ['priwayat', 'Riwayat Laporan']] },
   cbtk: { id: 'cbtnilai', t: 'Nilai CBT', i: 'list' }
 };
 const NAV_PERAN = { 'Admin': ['dash', 'master', 'adm', 'jadwal', 'awas', 'cbt'], 'Waka Kurikulum': ['dash', 'jadwal', 'awas', 'cbt'], 'Kepala Sekolah': ['dash', 'awas', 'cbtk'] };
 const VIEW_PERAN = {
   'Admin': ['dash', 'periode', 'peserta', 'kelas', 'ruang', 'pengguna', 'pembagian', 'kursi', 'cetak', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pengaturan'],
-  'Waka Kurikulum': ['dash', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun'],
+  'Waka Kurikulum': ['dash', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun', 'pjadwal', 'plapor', 'priwayat'],
   'Kepala Sekolah': ['dash', 'laporan', 'rekap', 'susulan', 'cbtnilai', 'pakun'],
   'Pengawas': ['pjadwal', 'plapor', 'priwayat', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun']
 };
@@ -168,7 +178,7 @@ const NAV_PGW = [['pjadwal', 'Jadwal', 'cal'], ['plapor', 'Lapor', 'clip'], ['pr
 function buildNav() {
   if (isPgw()) { $('#bnav').innerHTML = NAV_PGW.map(n => `<button data-act="go" data-v="${n[0]}" data-nav="${n[0]}">${ic(n[2])}<span>${n[1]}</span></button>`).join(''); return; }
   const open = S.ui.navOpen || (S.ui.navOpen = {}), kepsek = S.me.peran === 'Kepala Sekolah';
-  $('#nav').innerHTML = `<div class="nav-h">MENU</div>` + (NAV_PERAN[S.me.peran] || ['dash']).map(k => NAV[k]).map(n => n.id
+  $('#nav').innerHTML = `<div class="nav-h">MENU</div>` + ((NAV_PERAN[S.me.peran] || ['dash']).concat(wakaPgw() ? ['tugas'] : [])).map(k => NAV[k]).map(n => n.id
     ? `<button class="nav" data-act="go" data-v="${n.id}" data-nav="${n.id}">${ic(n.i)}<span>${n.t}</span></button>`
     : `<div class="grp ${open[n.g] ? 'open' : ''}"><button class="nav" data-act="grp" data-g="${n.g}" aria-expanded="${!!open[n.g]}">${ic(n.i)}<span>${kepsek && n.g === 'awas' ? 'Laporan' : n.t}</span>${ic('chev').replace('class="ic"', 'class="ic chev"')}</button><div class="sub">${n.s.map(x => `<button class="nav" data-act="go" data-v="${x[0]}" data-nav="${x[0]}"><span>${x[1]}</span></button>`).join('')}</div></div>`).join('')
     + `<div class="nav-h">LAINNYA</div>` + (isAdmin() ? `<button class="nav" data-act="go" data-v="pengaturan" data-nav="pengaturan">${ic('cog')}<span>Pengaturan</span></button>` : `<button class="nav" data-act="go" data-v="pakun" data-nav="pakun">${ic('user')}<span>Akun Saya</span></button>`) + `<button class="nav" data-act="logout">${ic('out')}<span>Keluar</span></button>`;
@@ -226,11 +236,11 @@ function sesiBerikut() {
   const now = todayStr() + ' ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
   const l = sesiUrut(); return l.find(s => (s.tanggal + ' ' + s.jam_selesai) >= now) || null;
 }
-function tugasSaya() { return D.jp.filter(x => x.id_pengawas === S.me.id).map(x => ({ ...x, sesi: IX.sm[x.id_sesi] })).filter(x => x.sesi).sort((a, b) => (a.sesi.tanggal + a.sesi.jam_mulai + a.no_ruang).localeCompare(b.sesi.tanggal + b.sesi.jam_mulai + b.no_ruang)); }
+function tugasSaya() { return D.jp.filter(x => x.id_pengawas === S.me.id && ruangButuh(x.id_sesi, x.no_ruang)).map(x => ({ ...x, sesi: IX.sm[x.id_sesi] })).filter(x => x.sesi).sort((a, b) => (a.sesi.tanggal + a.sesi.jam_mulai + a.no_ruang).localeCompare(b.sesi.tanggal + b.sesi.jam_mulai + b.no_ruang)); }
 function notifs() {
   if (!D) return [];
   const t = todayStr();
-  if (!isPgw()) { const o = []; D.sesi.filter(s => s.tanggal === t).forEach(s => D.jp.filter(j => j.id_sesi === s.id_sesi).forEach(j => { if (!IX.lap[s.id_sesi + '|' + j.no_ruang]) o.push({ t: `Ruang ${j.no_ruang} belum lapor — ${s.label || s.jam_mulai}` }); })); return o; }
+  if (!isPgw()) { const o = []; D.sesi.filter(s => s.tanggal === t).forEach(s => D.jp.filter(j => j.id_sesi === s.id_sesi).forEach(j => { if (ruangButuh(s.id_sesi, j.no_ruang) && !IX.lap[s.id_sesi + '|' + j.no_ruang]) o.push({ t: `Ruang ${j.no_ruang} belum lapor — ${s.label || s.jam_mulai}` }); })); if (wakaPgw()) tugasSaya().filter(x => x.sesi.tanggal === t && !IX.lap[x.id_sesi + '|' + x.no_ruang]).forEach(x => o.push({ t: `Tugas mengawasi hari ini: ruang ${x.no_ruang}, ${x.sesi.jam_mulai}` })); return o; }
   return tugasSaya().filter(x => x.sesi.tanggal === t && !IX.lap[x.id_sesi + '|' + x.no_ruang]).map(x => ({ t: `Tugas hari ini: ruang ${x.no_ruang}, ${x.sesi.jam_mulai}` }));
 }
 function kelasList() {
@@ -492,7 +502,7 @@ VIEWS.dash = () => {
   const hadir = sum(rt, r => r.c.H), tidak = sum(rt, r => r.c.S + r.c.I + r.c.A);
   const target = D.jp.filter(j => IX.sm[j.id_sesi] && IX.sm[j.id_sesi].tanggal === t).length;
   const pes = D.peserta.filter(p => p.status !== 'nonaktif').length, ruangPakai = Object.keys(IX.penR).length;
-  const belum = []; D.jp.forEach(j => { const s = IX.sm[j.id_sesi]; if (s && s.tanggal === t && !IX.lap[j.id_sesi + '|' + j.no_ruang]) belum.push({ s, j }); });
+  const belum = []; D.jp.forEach(j => { const s = IX.sm[j.id_sesi]; if (s && s.tanggal === t && ruangButuh(j.id_sesi, j.no_ruang) && !IX.lap[j.id_sesi + '|' + j.no_ruang]) belum.push({ s, j }); });
   const sc = S.ui.dScope || 'hari', allRek = rk.length ? rk : [];
   const tot = { H: sum(rk, r => r.c.H), S: sum(rk, r => r.c.S), I: sum(rk, r => r.c.I), A: sum(rk, r => r.c.A) }, tt = tot.H + tot.S + tot.I + tot.A;
   return `<div class="grid g2">
@@ -982,7 +992,7 @@ ACT.pdfOpen = () => { if (S.pdf && S.pdf.url) { const w = window.open(S.pdf.url,
 
 /* ============ JADWAL TES (admin) ============ */
 function jdInit() { if (!S.jd) { S.jd = JSON.parse(JSON.stringify({ sesi: sesiUrut(), mapel: D.mapel, jp: D.jp })); S.jdBase = JSON.stringify({ sesi: S.jd.sesi, mapel: S.jd.mapel }); } }
-const pgwList = () => (D.pengguna || []).filter(u => u.peran === 'Pengawas' && u.aktif === 'Y');
+const pgwList = () => (D.pengguna || []).filter(u => (u.peran === 'Pengawas' || (u.peran === 'Waka Kurikulum' && u.juga_pengawas === 'Y')) && u.aktif === 'Y');
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.sesi')) (S.ui.jOpen = S.ui.jOpen || {})[e.target.dataset.id] = e.target.open; }, true);
 VIEWS.jadwal = () => {
   jdInit(); const J = S.jd, dirty = JSON.stringify({ sesi: J.sesi, mapel: J.mapel }) !== S.jdBase; S.ui.editing = dirty; const op = S.ui.jOpen || {};
@@ -992,14 +1002,16 @@ VIEWS.jadwal = () => {
   ${J.sesi.length ? J.sesi.map((s, n) => { const terkirim = D.laporan.filter(l => l.id_sesi === s.id_sesi).length;
     return `<details class="sesi" data-id="${esc(s.id_sesi)}" ${op[s.id_sesi] ? 'open' : ''}><summary>${ic('cal')}<span>${esc(s.label || 'Sesi ' + (n + 1))} · ${esc(tglKK(s.tanggal))} · ${esc(s.jam_mulai)}–${esc(s.jam_selesai)}</span>${terkirim ? pill('H', terkirim + ' laporan') : ''}</summary>
     <div class="sesi-b"><div class="row"><label class="field"><span>Label</span><input class="inp" data-in="js" data-s="${esc(s.id_sesi)}" data-f="label" value="${esc(s.label)}"></label><label class="field"><span>Tanggal</span><input class="inp" type="date" data-in="js" data-s="${esc(s.id_sesi)}" data-f="tanggal" value="${esc(s.tanggal)}"></label><label class="field"><span>Mulai</span><input class="inp" type="time" data-in="js" data-s="${esc(s.id_sesi)}" data-f="jam_mulai" value="${esc(s.jam_mulai)}"></label><label class="field"><span>Selesai</span><input class="inp" type="time" data-in="js" data-s="${esc(s.id_sesi)}" data-f="jam_selesai" value="${esc(s.jam_selesai)}"></label></div>
-    <h4 style="margin:18px 0 6px">Mata pelajaran per jenjang</h4><div class="row">${['X', 'XI', 'XII'].map(j => { const m = J.mapel.find(x => x.id_sesi === s.id_sesi && x.jenjang === j); return `<label class="field"><span>Kelas ${j}</span><input class="inp" data-in="jm" data-s="${esc(s.id_sesi)}" data-j="${j}" value="${esc(m ? m.mapel : '')}" placeholder="Mata pelajaran"></label>`; }).join('')}</div>
-    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn ghost sm" data-act="jsDel" data-s="${esc(s.id_sesi)}">${ic('trash')}Hapus sesi</button></div></div></details>`; }).join('') : kosong('cal', 'Belum ada sesi. Ketuk “Tambah Sesi” atau “Buat dari Template”.')}
+    <h4 style="margin:18px 0 2px">Mata pelajaran per jenjang</h4><p class="help" style="margin-bottom:8px">Kosongkan kolom jenjang yang <b>tidak ada tes</b> pada sesi ini (mis. hanya kelas X yang tes). Ruang yang semua penghuninya jenjang kosong tidak memerlukan pengawas dan tidak ikut laporan.</p><div class="row">${['X', 'XI', 'XII'].map(j => { const m = J.mapel.find(x => x.id_sesi === s.id_sesi && x.jenjang === j); return `<label class="field"><span>Kelas ${j}</span><input class="inp" data-in="jm" data-s="${esc(s.id_sesi)}" data-j="${j}" value="${esc(m ? m.mapel : '')}" placeholder="Kosong = tidak ada tes">${m && m.mapel ? `<button type="button" class="btn ghost sm" data-act="jmClr" data-s="${esc(s.id_sesi)}" data-j="${j}" style="margin-top:6px">${ic('x')}Kosongkan ${j}</button>` : ''}</label>`; }).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn ghost sm" data-act="jsKosong" data-s="${esc(s.id_sesi)}">${ic('x')}Kosongkan semua mapel</button><button class="btn ghost sm" data-act="jsDel" data-s="${esc(s.id_sesi)}">${ic('trash')}Hapus sesi</button></div></div></details>`; }).join('') : kosong('cal', 'Belum ada sesi. Ketuk “Tambah Sesi” atau “Buat dari Template”.')}
   <div class="savebar"><span>${dirty ? 'Ada perubahan belum disimpan' : 'Semua tersimpan'}</span><span><button class="btn ghost sm" data-act="jsReset" ${dirty ? '' : 'disabled'}>Batal</button> <button class="btn sm" data-act="jsSave" ${dirty ? '' : 'disabled'}>Simpan Jadwal</button></span></div></div>`;
 };
 INP.js = el => { const s = S.jd.sesi.find(x => x.id_sesi === el.dataset.s); s[el.dataset.f] = el.value; S.ui.editing = true; const sv = $('#vw-jadwal .savebar'); if (sv) { sv.firstElementChild.textContent = 'Ada perubahan belum disimpan'; $$('#vw-jadwal .savebar button').forEach(b => b.disabled = false); } };
 INP.jm = el => { let m = S.jd.mapel.find(x => x.id_sesi === el.dataset.s && x.jenjang === el.dataset.j); if (!m) S.jd.mapel.push(m = { id_sesi: el.dataset.s, jenjang: el.dataset.j, mapel: '' }); m.mapel = el.value; INP.js({ dataset: { s: el.dataset.s, f: 'label' }, value: S.jd.sesi.find(x => x.id_sesi === el.dataset.s).label }); };
 ACT.jsAdd = () => { jdInit(); const l = S.jd.sesi[S.jd.sesi.length - 1], d = l ? new Date(l.tanggal + 'T00:00:00') : new Date(); if (l) d.setDate(d.getDate() + 1); const id = uidc('S'); S.jd.sesi.push({ id_sesi: id, id_periode: D.id_periode, tanggal: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), jam_mulai: '07:30', jam_selesai: '09:30', label: 'Sesi ' + (S.jd.sesi.length + 1) }); (S.ui.jOpen = S.ui.jOpen || {})[id] = true; render('jadwal'); };
 ACT.jsDel = el => { const id = el.dataset.s; if (D.laporan.some(l => l.id_sesi === id)) return toast('Sesi yang sudah punya laporan tidak dapat dihapus.', 'bad'); confirmBox('Hapus sesi?', 'Sesi beserta mapel dan penugasannya akan dihapus saat jadwal disimpan.', 'Hapus', () => { S.jd.sesi = S.jd.sesi.filter(x => x.id_sesi !== id); S.jd.mapel = S.jd.mapel.filter(x => x.id_sesi !== id); S.jd.jp = S.jd.jp.filter(x => x.id_sesi !== id); render('jadwal'); }, true); };
+ACT.jmClr = el => { jdInit(); S.jd.mapel = S.jd.mapel.filter(x => !(x.id_sesi === el.dataset.s && x.jenjang === el.dataset.j)); (S.ui.jOpen = S.ui.jOpen || {})[el.dataset.s] = true; render('jadwal'); toast('Kelas ' + el.dataset.j + ' dikosongkan pada sesi ini (belum tersimpan).', 'ok'); };
+ACT.jsKosong = el => confirmBox('Kosongkan semua mapel sesi ini?', 'Sesi tetap ada (tanggal & jam), hanya mapel kelas X, XI, XII dikosongkan. Berlaku saat jadwal disimpan.', 'Kosongkan', () => { S.jd.mapel = S.jd.mapel.filter(x => x.id_sesi !== el.dataset.s); (S.ui.jOpen = S.ui.jOpen || {})[el.dataset.s] = true; render('jadwal'); }, true);
 ACT.jsReset = () => { S.jd = null; S.ui.editing = false; render('jadwal'); };
 ACT.jsSave = () => {
   for (const s of S.jd.sesi) { if (!s.tanggal) return toast('Tanggal sesi wajib diisi.', 'bad'); if (!s.jam_mulai || !s.jam_selesai || s.jam_selesai <= s.jam_mulai) return toast(`Jam selesai harus setelah jam mulai (${s.label || s.tanggal}).`, 'bad'); }
@@ -1215,7 +1227,7 @@ function kkKartu(doc, c, pos) {
 /* ============ PENGGUNA ============ */
 VIEWS.pengguna = () => `<div class="card"><div class="card-h"><h3>Akun & PIN</h3><button class="btn ghost sm" data-act="usTpl">${ic('down')}Template Excel</button><button class="btn ghost sm" data-act="usFile">${ic('up')}Impor Akun</button><button class="btn" data-act="usEdit">${ic('plus')}Akun Baru</button></div><input type="file" id="fa" accept=".xlsx,.xls,.csv" hidden>
   <div class="note ok" style="margin-bottom:12px">${ic('lock')}<span><b>PIN awal = username.</b> Setiap akun baru wajib mengganti PIN saat login pertama. <b>Reset PIN</b> mengembalikan PIN ke username (dan mewajibkan ganti lagi).</span></div>
-  <div class="tw"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th></th></tr></thead><tbody>${(D.pengguna || []).map(u => `<tr><td>${esc(u.nama)}</td><td>${esc(u.username)}</td><td>${esc(u.peran)}</td><td>${u.aktif === 'Y' ? pill('H', 'Aktif') : pill('mute', 'Nonaktif')}${u.wajib_ganti === 'Y' ? ' ' + pill('I', 'belum ganti PIN') : ''}</td><td style="text-align:right"><button class="btn ghost sm" data-act="usEdit" data-id="${esc(u.id_user)}">${ic('edit')}Ubah</button> <button class="btn ghost sm" data-act="usPin" data-id="${esc(u.id_user)}">${ic('lock')}Reset PIN</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  <div class="tw"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th></th></tr></thead><tbody>${(D.pengguna || []).map(u => `<tr><td>${esc(u.nama)}</td><td>${esc(u.username)}</td><td>${esc(u.peran)}${u.peran === 'Waka Kurikulum' && u.juga_pengawas === 'Y' ? ' ' + pill('I', '+ Pengawas') : ''}</td><td>${u.aktif === 'Y' ? pill('H', 'Aktif') : pill('mute', 'Nonaktif')}${u.wajib_ganti === 'Y' ? ' ' + pill('I', 'belum ganti PIN') : ''}</td><td style="text-align:right"><button class="btn ghost sm" data-act="usEdit" data-id="${esc(u.id_user)}">${ic('edit')}Ubah</button> <button class="btn ghost sm" data-act="usPin" data-id="${esc(u.id_user)}">${ic('lock')}Reset PIN</button></td></tr>`).join('')}</tbody></table></div></div>`;
 AFTER.pengguna = () => { const f = $('#fa'); if (f) f.onchange = e => { if (e.target.files[0]) bacaAkun(e.target.files[0]); e.target.value = ''; }; };
 function pinInfo(nama, username) {
   modal({ title: 'PIN direset', sticky: true, body: `<div class="note ok">${ic('check')}<span>PIN <b>${esc(nama)}</b> dikembalikan ke PIN awal: <span class="kbd">${esc(username)}</span> (sama dengan username). Pengguna akan diminta menggantinya saat masuk.</span></div>`, foot: `<button class="btn" data-act="closeModal">Selesai</button>` });
@@ -1224,8 +1236,10 @@ ACT.usEdit = el => {
   const u = (D.pengguna || []).find(x => x.id_user === el.dataset.id) || { peran: 'Pengawas', aktif: 'Y' };
   modal({ title: u.id_user ? 'Ubah akun' : 'Akun baru', body: `<label class="field"><span>Nama</span><input class="inp" id="uN" value="${esc(u.nama || '')}"></label><label class="field"><span>Username</span><input class="inp" id="uU" value="${esc(u.username || '')}" autocapitalize="none"></label>
   <div class="row"><label class="field"><span>Peran</span><select class="inp" id="uP">${PERAN_LIST.map(p => `<option ${u.peran === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label><label class="field"><span>Status</span><select class="inp" id="uA"><option value="Y">Aktif</option><option value="N" ${u.aktif === 'N' ? 'selected' : ''}>Nonaktif</option></select></label></div>
+  <label class="tick" id="uJW" style="display:${u.peran === 'Waka Kurikulum' ? 'flex' : 'none'};gap:8px;align-items:center;margin:4px 0 10px"><input type="checkbox" id="uJ" ${u.juga_pengawas === 'Y' ? 'checked' : ''}><span><b>Juga mengawasi ruang</b> — akun ini masuk daftar pengawas (dijadwalkan di Pengawas Ruang) dan mendapat menu <i>Tugas Mengawasi</i> untuk kirim laporan.</span></label>
   <p class="help"><b>Admin</b>: semua menu · <b>Kepala Sekolah</b>: dashboard &amp; seluruh laporan (hanya lihat) · <b>Waka Kurikulum</b>: laporan + Jadwal Tes (termasuk Pengawas Ruang) + Pengawasan · <b>Pengawas</b>: jadwal &amp; lapor kehadiran.</p>${u.id_user ? '' : '<p class="help"><b>PIN awal = username</b> (wajib diganti saat login pertama).</p>'}<div id="uErr" class="err"></div>`, foot: `<button class="btn ghost" data-act="closeModal">Batal</button><button class="btn" id="uOk">Simpan</button>` });
-  $('#uOk').onclick = async () => { $('#uOk').disabled = true; const r = await rpc('pengguna.simpan', { id_user: u.id_user, nama: $('#uN').value, username: $('#uU').value, peran: $('#uP').value, aktif: $('#uA').value }); if (!r.ok) { $('#uErr').textContent = r.message; $('#uOk').disabled = false; return; } D.pengguna = r.data.pengguna; closeModal(); render('pengguna'); toast(r.data.pinAwal ? `Akun dibuat. PIN awal = ${r.data.pinAwal}` : 'Akun disimpan', 'ok', 4500); };
+  $('#uP').onchange = () => { $('#uJW').style.display = $('#uP').value === 'Waka Kurikulum' ? 'flex' : 'none'; };
+  $('#uOk').onclick = async () => { $('#uOk').disabled = true; const r = await rpc('pengguna.simpan', { juga_pengawas: $('#uP').value === 'Waka Kurikulum' && $('#uJ').checked ? 'Y' : '', id_user: u.id_user, nama: $('#uN').value, username: $('#uU').value, peran: $('#uP').value, aktif: $('#uA').value }); if (!r.ok) { $('#uErr').textContent = r.message; $('#uOk').disabled = false; return; } D.pengguna = r.data.pengguna; closeModal(); render('pengguna'); toast(r.data.pinAwal ? `Akun dibuat. PIN awal = ${r.data.pinAwal}` : 'Akun disimpan', 'ok', 4500); };
 };
 ACT.usPin = el => confirmBox('Reset PIN?', 'PIN dikembalikan ke username dan pengguna akan keluar dari semua perangkat.', 'Reset PIN', async () => { const u = D.pengguna.find(x => x.id_user === el.dataset.id), r = await rpc('pengguna.resetPin', { id_user: el.dataset.id }); if (!r.ok) return toast(r.message, 'bad'); D.pengguna = r.data.pengguna; render('pengguna'); pinInfo(u.nama, r.data.pin); });
 ACT.usTpl = async () => {
@@ -1303,7 +1317,7 @@ VIEWS.plapor = () => {
 ACT.pTutup = () => { S.ab = null; S.ui.editing = false; go('pjadwal'); };
 ACT.pKirim = () => abSubmit(() => go('priwayat'));
 VIEWS.priwayat = () => {
-  const l = D.laporan.slice().sort((a, b) => b.waktu_kirim.localeCompare(a.waktu_kirim));
+  const l = D.laporan.filter(x => !wakaPgw() || D.jp.some(j => j.id_pengawas === S.me.id && j.id_sesi === x.id_sesi && j.no_ruang === x.no_ruang)).sort((a, b) => b.waktu_kirim.localeCompare(a.waktu_kirim));
   return `<div class="card"><div class="card-h"><h3>Laporan yang Sudah Terkirim</h3></div>${l.length ? l.map(x => { const s = IX.sm[x.id_sesi] || {}, ab = IX.keh[x.id_sesi + '|' + x.no_ruang] || [], c = { S: 0, I: 0, A: 0 }; ab.forEach(a => c[a.status]++); const tot = (IX.penR[x.no_ruang] || []).length;
     return `<button class="tugas" data-act="pBuka" data-s="${esc(x.id_sesi)}" data-r="${esc(x.no_ruang)}"><div style="display:flex;gap:8px;align-items:center"><h4 style="flex:1">Ruang ${esc(x.no_ruang)} · ${esc(s.label || '')}</h4>${pill('H', 'Terkirim')}</div><div class="help">${esc(tglKK(s.tanggal))} · dikirim ${esc(new Date(x.waktu_kirim).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }))}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${pill('H', 'H ' + (tot - ab.length))} ${c.S ? pill('S', 'S ' + c.S) : ''} ${c.I ? pill('I', 'I ' + c.I) : ''} ${c.A ? pill('A', 'A ' + c.A) : ''}</div></button>`; }).join('') : kosong('list', 'Belum ada laporan terkirim.')}</div>`;
 };
@@ -1462,12 +1476,12 @@ function bangkitkanPengawas(cfg) {
   G.forEach(g => { load[g.id] = 0; visit[g.id] = {}; busy[g.id] = []; });
   const cap = g => { const r = rules[g.id]; if (r && r.maks != null) return r.maks; return cfg.maksDefault != null ? cfg.maksDefault : Infinity; };
   const catat = (s, no, id) => { load[id]++; visit[id][no] = (visit[id][no] || 0) + 1; busy[id].push(s); hr[id + '|' + s.tanggal + '|' + no] = 1; hasil.push({ id_sesi: s.id_sesi, no_ruang: no, id_pengawas: id }); terisi[s.id_sesi + '|' + no] = 1; };
-  if (cfg.pertahankan) (cfg.existing || []).forEach(x => { const s = sm[x.id_sesi]; if (s && cfg.ruang.includes(x.no_ruang) && load[x.id_pengawas] !== undefined && !terisi[x.id_sesi + '|' + x.no_ruang]) catat(s, x.no_ruang, x.id_pengawas); });
+  if (cfg.pertahankan) (cfg.existing || []).forEach(x => { const s = sm[x.id_sesi]; if (s && (!cfg.butuh || cfg.butuh(x.id_sesi, x.no_ruang)) && cfg.ruang.includes(x.no_ruang) && load[x.id_pengawas] !== undefined && !terisi[x.id_sesi + '|' + x.no_ruang]) catat(s, x.no_ruang, x.id_pengawas); });
   const BIG = 1e6, DUMMY = 5e6;
   sesi.forEach(s => {
-    const rooms = cfg.ruang.filter(no => !terisi[s.id_sesi + '|' + no]); if (!rooms.length) return;
+    const rooms = cfg.ruang.filter(no => !terisi[s.id_sesi + '|' + no] && (!cfg.butuh || cfg.butuh(s.id_sesi, no))); if (!rooms.length) return;
     rooms.sort(() => rnd() - .5);
-    const ok = G.map(g => { const r = rules[g.id] || {}; return !(r.libur && r.libur.includes(s.tanggal)) && !(r.sesiOk && !r.sesiOk.includes(ord[s.id_sesi])) && load[g.id] < cap(g) && !busy[g.id].some(b => tumpang(b, s)); });
+    const ok = G.map(g => { const r = rules[g.id] || {}; return !(r.libur && r.libur.includes(s.tanggal)) && !(r.hanya && !r.hanya.includes(s.tanggal)) && !(r.sesiOk && !r.sesiOk.includes(ord[s.id_sesi])) && load[g.id] < cap(g) && !busy[g.id].some(b => tumpang(b, s)); });
     const m = Math.max(G.length, rooms.length);
     const a = rooms.map(no => Array.from({ length: m }, (_, j) => { if (j >= G.length) return DUMMY; const g = G[j]; if (!ok[j] || hr[g.id + '|' + s.tanggal + '|' + no]) return BIG; return 10 * load[g.id] + (cfg.hindari ? 40 * (visit[g.id][no] || 0) : 0) + rnd() * 3; }));
     const ans = hungarian(a);
@@ -1475,9 +1489,9 @@ function bangkitkanPengawas(cfg) {
   });
   return { jp: hasil, kosong };
 }
-const pgwAktif = () => (D.pengguna || []).filter(u => u.peran === 'Pengawas' && u.aktif === 'Y').sort((a, b) => a.nama.localeCompare(b.nama));
+const pgwAktif = () => (D.pengguna || []).filter(u => (u.peran === 'Pengawas' || (u.peran === 'Waka Kurikulum' && u.juga_pengawas === 'Y')) && u.aktif === 'Y').sort((a, b) => a.nama.localeCompare(b.nama));
 function pawasRuang() { const r = Object.keys(IX.penR).sort(); return r.length ? r : ruangAktifC().map(x => x.no_ruang); }
-function aturanDariD() { const m = { maksDefault: '', per: {} }; (D.aturan || []).forEach(a => { if (a.id_user === '*') m.maksDefault = a.maks; else m.per[a.id_user] = { maks: a.maks, sesi_ok: a.sesi_ok, tanggal_libur: a.tanggal_libur }; }); return m; }
+function aturanDariD() { const m = { maksDefault: '', per: {} }; (D.aturan || []).forEach(a => { if (a.id_user === '*') m.maksDefault = a.maks; else m.per[a.id_user] = { maks: a.maks, sesi_ok: a.sesi_ok, tanggal_libur: a.tanggal_libur, tanggal_ok: a.tanggal_ok || '' }; }); return m; }
 function pwInit() { if (S.pw) return; S.pw = { jp: D.jp.map(x => ({ id_sesi: x.id_sesi, no_ruang: x.no_ruang, id_pengawas: x.id_pengawas })), aturan: aturanDariD(), opsi: { pertahankan: false, hindari: true }, seed: 1, kosong: [], dirty: false, dirtyAt: false }; }
 function pwParse() {
   const W = S.pw, rules = {}; let md = null;
@@ -1487,6 +1501,7 @@ function pwParse() {
     const m = String(a.maks || '').trim(); if (m !== '') { if (!/^\d{1,3}$/.test(m)) return { err: 'Maks jadwal ' + g.nama + ' harus angka bulat.' }; r.maks = +m; }
     const s = String(a.sesi_ok || '').replace(/\s/g, ''); if (s) { if (!/^\d+(,\d+)*$/.test(s)) return { err: 'Sesi diizinkan ' + g.nama + ': angka dipisah koma (mis. 1,2).' }; r.sesiOk = s.split(',').map(Number); }
     const t = String(a.tanggal_libur || '').replace(/\s/g, ''); if (t) { if (!/^\d{4}-\d{2}-\d{2}(,\d{4}-\d{2}-\d{2})*$/.test(t)) return { err: 'Tanggal tidak tersedia ' + g.nama + ': format YYYY-MM-DD dipisah koma.' }; r.libur = t.split(','); }
+    const h = String(a.tanggal_ok || '').replace(/\s/g, ''); if (h) { if (!/^\d{4}-\d{2}-\d{2}(,\d{4}-\d{2}-\d{2})*$/.test(h)) return { err: 'Hanya tanggal ' + g.nama + ': format YYYY-MM-DD dipisah koma.' }; r.hanya = h.split(','); if (r.libur && r.hanya.some(d => r.libur.includes(d))) return { err: g.nama + ': ada tanggal yang masuk "tidak tersedia" sekaligus "hanya tanggal".' }; }
     if (Object.keys(r).length) rules[g.id_user] = r;
   }
   return { rules, maksDefault: md };
@@ -1506,6 +1521,7 @@ function pwAudit() {
       const hk = s.tanggal + '|' + x.no_ruang; if (hs[hk]) { add(x, 'hariSama'); msgs.push(`${nm[id]} masuk ruang ${x.no_ruang} lebih dari sekali pada ${tglPendek(s.tanggal)}.`); } hs[hk] = 1;
       if (seen[x.no_ruang]) add(x, 'pernah'); seen[x.no_ruang] = 1;
       if (r.libur && r.libur.includes(s.tanggal)) { add(x, 'aturan'); msgs.push(`${nm[id]} tidak tersedia pada ${tglPendek(s.tanggal)}.`); }
+      if (r.hanya && !r.hanya.includes(s.tanggal)) { add(x, 'aturan'); msgs.push(`${nm[id]} hanya mengawasi pada ${r.hanya.map(tglPendek).join(', ')} (ditugaskan ${tglPendek(s.tanggal)}).`); }
       if (r.sesiOk && !r.sesiOk.includes(ord[x.id_sesi])) { add(x, 'aturan'); msgs.push(`${nm[id]} hanya boleh sesi ${r.sesiOk.join('/')} (ditugaskan sesi ${ord[x.id_sesi]}, ${tglPendek(s.tanggal)}).`); }
     });
     const cap = r.maks != null ? r.maks : (md != null ? md : Infinity); if (l.length > cap) { l.slice(cap).forEach(x => add(x, 'aturan')); msgs.push(`${nm[id]}: ${l.length} jadwal melebihi maksimal ${cap}.`); }
@@ -1515,12 +1531,12 @@ function pwAudit() {
 }
 VIEWS.pawas = () => {
   pwInit(); S.ui.hp = S.ui.hp || { tgl: '', nama: '1' }; const W = S.pw, sesi = sesiUrut(), ruang = pawasRuang(), guru = pgwAktif(), nm = {}; guru.forEach(g => nm[g.id_user] = g.nama);
-  const A = pwAudit(), total = sesi.length * ruang.length, terisi = W.jp.filter(x => IX.sm[x.id_sesi] && ruang.includes(x.no_ruang)).length; S.ui.editing = W.dirty || W.dirtyAt;
+  const A = pwAudit(), total = sesi.reduce((n, s) => n + ruang.filter(r => ruangButuh(s.id_sesi, r)).length, 0), terisi = W.jp.filter(x => IX.sm[x.id_sesi] && ruang.includes(x.no_ruang) && ruangButuh(x.id_sesi, x.no_ruang)).length; S.ui.editing = W.dirty || W.dirtyAt;
   if (!sesi.length) return `<div class="card">${kosong('cal', 'Belum ada sesi. Buat sesi lebih dulu di menu Jadwal Tes → Sesi & Mapel.')}</div>`;
   if (!guru.length) return `<div class="card">${kosong('users', 'Belum ada akun Pengawas aktif. Tambahkan di Data Master → Akun & PIN.')}</div>`;
   // kapasitas total pengawas vs slot
   const cnt = {}, ord = {}; sesi.forEach(s => { cnt[s.tanggal] = (cnt[s.tanggal] || 0) + 1; ord[s.id_sesi] = cnt[s.tanggal]; });
-  let kapMaks = 0; guru.forEach(g => { const r = A.rules[g.id_user] || {}, el = sesi.filter(s => !(r.libur && r.libur.includes(s.tanggal)) && !(r.sesiOk && !r.sesiOk.includes(ord[s.id_sesi]))).length, cap = r.maks != null ? r.maks : (A.md != null ? A.md : Infinity); kapMaks += Math.min(cap, el); });
+  let kapMaks = 0; guru.forEach(g => { const r = A.rules[g.id_user] || {}, el = sesi.filter(s => !(r.libur && r.libur.includes(s.tanggal)) && !(r.hanya && !r.hanya.includes(s.tanggal)) && !(r.sesiOk && !r.sesiOk.includes(ord[s.id_sesi]))).length, cap = r.maks != null ? r.maks : (A.md != null ? A.md : Infinity); kapMaks += Math.min(cap, el); });
   const kurang = Math.max(0, total - kapMaks), cls = key => { const f = A.flags[key]; return f ? (f.has('bentrok') || f.has('hariSama') || f.has('aturan') ? 'bad' : f.has('pernah') ? 'pernah' : '') : ''; };
   const nama = id => nm[id] || '';
   return `<div class="card"><div class="card-h"><h3>Aturan & Pengecualian</h3></div>
@@ -1529,14 +1545,14 @@ VIEWS.pawas = () => {
   <label class="field"><span>Penugasan yang sudah ada</span><select class="inp" data-ch="pwMode"><option value="ganti" ${!W.opsi.pertahankan ? 'selected' : ''}>Buat ulang semua</option><option value="jaga" ${W.opsi.pertahankan ? 'selected' : ''}>Pertahankan, isi yang kosong</option></select></label>
   <label class="field"><span>Ruang yang pernah dimasuki</span><select class="inp" data-ch="pwHindari"><option value="1" ${W.opsi.hindari ? 'selected' : ''}>Hindari (acak ulang)</option><option value="0" ${!W.opsi.hindari ? 'selected' : ''}>Abaikan</option></select></label></div>
   <h4 style="margin:18px 0 6px">Pengecualian per guru <span class="help" style="font-weight:600">(kosongkan bila tidak ada)</span></h4>
-  <div class="tw" style="max-height:320px;overflow:auto"><table class="tbl-sm"><thead><tr><th>Guru</th><th>Maks jadwal</th><th>Sesi diizinkan</th><th>Tidak tersedia (tanggal)</th></tr></thead><tbody>${guru.map(g => { const a = W.aturan.per[g.id_user] || {}; return `<tr><td>${esc(g.nama)}</td><td><input class="inp" style="width:84px;min-height:36px" type="number" min="0" max="99" data-in="pwAt" data-id="${esc(g.id_user)}" data-f="maks" value="${esc(a.maks || '')}" aria-label="Maks jadwal ${esc(g.nama)}" placeholder="default"></td><td><input class="inp" style="width:110px;min-height:36px" data-in="pwAt" data-id="${esc(g.id_user)}" data-f="sesi_ok" value="${esc(a.sesi_ok || '')}" placeholder="mis. 1,2" aria-label="Sesi diizinkan ${esc(g.nama)}"></td><td><input class="inp" style="width:230px;min-height:36px" data-in="pwAt" data-id="${esc(g.id_user)}" data-f="tanggal_libur" value="${esc(a.tanggal_libur || '')}" placeholder="2026-05-12,2026-05-13" aria-label="Tanggal tidak tersedia ${esc(g.nama)}"></td></tr>`; }).join('')}</tbody></table></div>
-  <p class="help" style="margin-top:8px">“Sesi diizinkan” memakai <b>nomor urut sesi dalam hari</b> (1 = sesi pertama hari itu). Contoh: Guru B hanya sesi 1 &amp; 2 → isi <span class="kbd">1,2</span>. Guru A hanya 3 kali → isi Maks = <span class="kbd">3</span>.</p>
+  <div class="tw" style="max-height:320px;overflow:auto"><table class="tbl-sm"><thead><tr><th>Guru</th><th>Maks jadwal</th><th>Sesi diizinkan</th><th>Tidak tersedia (tanggal)</th><th>Hanya tanggal</th></tr></thead><tbody>${guru.map(g => { const a = W.aturan.per[g.id_user] || {}; return `<tr><td>${esc(g.nama)}</td><td><input class="inp" style="width:84px;min-height:36px" type="number" min="0" max="99" data-in="pwAt" data-id="${esc(g.id_user)}" data-f="maks" value="${esc(a.maks || '')}" aria-label="Maks jadwal ${esc(g.nama)}" placeholder="default"></td><td><input class="inp" style="width:110px;min-height:36px" data-in="pwAt" data-id="${esc(g.id_user)}" data-f="sesi_ok" value="${esc(a.sesi_ok || '')}" placeholder="mis. 1,2" aria-label="Sesi diizinkan ${esc(g.nama)}"></td><td><input class="inp" style="width:230px;min-height:36px" data-in="pwAt" data-id="${esc(g.id_user)}" data-f="tanggal_libur" value="${esc(a.tanggal_libur || '')}" placeholder="2026-05-12,2026-05-13" aria-label="Tanggal tidak tersedia ${esc(g.nama)}"></td><td><input class="inp" style="width:230px;min-height:36px" data-in="pwAt" data-id="${esc(g.id_user)}" data-f="tanggal_ok" value="${esc(a.tanggal_ok || '')}" placeholder="mis. 2026-05-12" aria-label="Hanya tanggal ${esc(g.nama)}"></td></tr>`; }).join('')}</tbody></table></div>
+  <p class="help" style="margin-top:8px">“Sesi diizinkan” memakai <b>nomor urut sesi dalam hari</b> (1 = sesi pertama hari itu). Contoh: Guru B hanya sesi 1 &amp; 2 → isi <span class="kbd">1,2</span>. Guru A hanya 3 kali → isi Maks = <span class="kbd">3</span>. <b>Hanya tanggal</b>: guru hanya boleh mengawas pada tanggal yang ditulis (format <span class="kbd">YYYY-MM-DD</span>, pisah koma); hari lain otomatis tidak dijadwalkan. Kosong = bebas semua hari.</p>
   ${kurang ? `<div class="note bad" style="margin-top:12px">${ic('alert')}<span><b>Kapasitas pengawas kurang ${kurang} slot</b> (butuh ${total}, maksimal tersedia ${kapMaks}). Naikkan maks jadwal, kurangi pembatasan, atau tambah pengawas.</span></div>` : ''}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" data-act="pwGen">${ic('shuffle')}Generate Otomatis</button><button class="btn ghost" data-act="pwAcak">${ic('refresh')}Acak Ulang</button><button class="btn ghost" data-act="pwSimpanAt" ${W.dirtyAt ? '' : 'disabled'}>Simpan Aturan</button></div></div>
   <div class="card" style="margin-top:20px"><div class="card-h"><h3>Plotting Pengawas</h3><button class="btn ghost sm" data-act="pwXls">${ic('down')}Excel</button><button class="btn ghost sm" data-act="pwKosong">Kosongkan</button></div>
   <div class="note ${A.msgs.length || terisi < total ? '' : 'ok'}" style="margin-bottom:10px">${ic(A.msgs.length ? 'alert' : 'check')}<span><b>${terisi}/${total}</b> slot terisi · ${A.msgs.length ? `<b>${A.msgs.length} pelanggaran aturan</b>` : 'tidak ada bentrok'} · ${A.pernah} penugasan ke ruang yang pernah dimasuki.</span></div>
   <p class="help" style="margin-bottom:8px"><span class="pill A">merah</span> melanggar aturan · <span class="pill I">kuning</span> pernah masuk ruang ini · garis putus = belum terisi. Ubah manual lewat pilihan pada tiap sel.</p>
-  <div class="tw" id="pwTab"><table class="tbl-sm"><thead><tr><th style="position:sticky;left:0;z-index:3">Sesi</th>${ruang.map(r => `<th>R${esc(r)}</th>`).join('')}</tr></thead><tbody>${sesi.map(s => `<tr><td style="position:sticky;left:0;background:var(--card);z-index:2;min-width:150px"><b>${esc(s.label || 'Sesi')}</b><br><span class="help">${esc(tglPendek(s.tanggal))} · ${esc(s.jam_mulai)}</span></td>${ruang.map(r => { const x = W.jp.find(y => y.id_sesi === s.id_sesi && y.no_ruang === r), key = s.id_sesi + '|' + r, c = cls(key); return `<td><select class="inp pwcell ${c} ${x ? '' : 'kosong'}" data-ch="pwSel" data-s="${esc(s.id_sesi)}" data-r="${esc(r)}" aria-label="Pengawas ${esc(s.label)} ruang ${esc(r)}"><option value="">— kosong —</option>${guru.map(g => `<option value="${esc(g.id_user)}" ${x && x.id_pengawas === g.id_user ? 'selected' : ''}>${esc(g.nama)}</option>`).join('')}</select></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="tw" id="pwTab"><table class="tbl-sm"><thead><tr><th style="position:sticky;left:0;z-index:3">Sesi</th>${ruang.map(r => `<th>R${esc(r)}</th>`).join('')}</tr></thead><tbody>${sesi.map(s => `<tr><td style="position:sticky;left:0;background:var(--card);z-index:2;min-width:150px"><b>${esc(s.label || 'Sesi')}</b><br><span class="help">${esc(tglPendek(s.tanggal))} · ${esc(s.jam_mulai)}</span></td>${ruang.map(r => { const x = W.jp.find(y => y.id_sesi === s.id_sesi && y.no_ruang === r), key = s.id_sesi + '|' + r, c = cls(key); if (!ruangButuh(s.id_sesi, r)) return `<td class="help" style="text-align:center;min-width:92px">tanpa tes</td>`; return `<td><select class="inp pwcell ${c} ${x ? '' : 'kosong'}" data-ch="pwSel" data-s="${esc(s.id_sesi)}" data-r="${esc(r)}" aria-label="Pengawas ${esc(s.label)} ruang ${esc(r)}"><option value="">— kosong —</option>${guru.map(g => `<option value="${esc(g.id_user)}" ${x && x.id_pengawas === g.id_user ? 'selected' : ''}>${esc(g.nama)}</option>`).join('')}</select></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
   ${A.msgs.length ? `<div class="note bad" style="margin-top:12px">${ic('alert')}<div><b>Pelanggaran aturan:</b><ul style="margin:6px 0 0 18px;padding:0">${A.msgs.slice(0, 8).map(m => `<li>${esc(m)}</li>`).join('')}</ul>${A.msgs.length > 8 ? `<div>…dan ${A.msgs.length - 8} lainnya.</div>` : ''}</div></div>` : ''}
   <div class="savebar"><span>${W.dirty ? 'Plotting belum disimpan' : 'Plotting tersimpan'}</span><span><button class="btn ghost sm" data-act="pwReset" ${W.dirty ? '' : 'disabled'}>Batal</button> <button class="btn sm" data-act="pwSimpan" ${W.dirty ? '' : 'disabled'}>Simpan Plotting</button></span></div></div>
   <div class="card" style="margin-top:20px"><div class="card-h"><h3>Daftar Hadir Pengawas</h3></div>
@@ -1556,8 +1572,8 @@ INP.pwSel = el => {
 };
 function pwJalankan(acak) {
   pwInit(); const P = pwParse(); if (P.err) return toast(P.err, 'bad'); const guru = pgwAktif(); if (!D.sesi.length) return toast('Belum ada sesi.', 'bad'); if (!guru.length) return toast('Belum ada akun Pengawas aktif.', 'bad');
-  if (acak) S.pw.seed += 1; const ruang = pawasRuang(), total = D.sesi.length * ruang.length;
-  const t0 = Date.now(), r = bangkitkanPengawas({ sesi: D.sesi, ruang, guru: guru.map(g => ({ id: g.id_user })), aturan: P.rules, maksDefault: P.maksDefault, existing: S.pw.jp, pertahankan: S.pw.opsi.pertahankan, hindari: S.pw.opsi.hindari, seed: S.pw.seed });
+  if (acak) S.pw.seed += 1; const ruang = pawasRuang(), total = D.sesi.reduce((n, s) => n + ruang.filter(r => ruangButuh(s.id_sesi, r)).length, 0);
+  const t0 = Date.now(), r = bangkitkanPengawas({ sesi: D.sesi, ruang, guru: guru.map(g => ({ id: g.id_user })), aturan: P.rules, maksDefault: P.maksDefault, butuh: ruangButuh, existing: S.pw.jp, pertahankan: S.pw.opsi.pertahankan, hindari: S.pw.opsi.hindari, seed: S.pw.seed });
   S.pw.jp = r.jp; S.pw.kosong = r.kosong; S.pw.dirty = true; render('pawas');
   toast(r.kosong.length ? `Terisi ${r.jp.length}/${total} slot. ${r.kosong.length} slot kosong: tidak ada pengawas yang memenuhi aturan (naikkan maks / kurangi pembatasan).` : `Berhasil: ${r.jp.length} slot terisi tanpa bentrok (${Date.now() - t0} ms). Periksa lalu Simpan Plotting.`, r.kosong.length ? 'bad' : 'ok', 6000);
 }
@@ -1566,15 +1582,15 @@ ACT.pwKosong = () => confirmBox('Kosongkan plotting?', 'Semua penugasan pada lay
 ACT.pwReset = () => { S.pw = null; S.ui.editing = false; render('pawas'); };
 ACT.pwSimpan = () => {
   const A = pwAudit(), W = S.pw, kirim = () => {
-    const jp = W.jp.map(x => ({ ...x })); D.jp = jp.map(x => ({ id_periode: D.id_periode, ...x })); if (S.jd) S.jd.jp = JSON.parse(JSON.stringify(D.jp)); W.dirty = false; S.ui.editing = W.dirtyAt; buildIndex(); render('pawas'); toast('Plotting disimpan', 'ok');
+    const jp = W.jp.filter(x => ruangButuh(x.id_sesi, x.no_ruang)).map(x => ({ ...x })); W.jp = jp.map(x => ({ ...x })); D.jp = jp.map(x => ({ id_periode: D.id_periode, ...x })); if (S.jd) S.jd.jp = JSON.parse(JSON.stringify(D.jp)); W.dirty = false; S.ui.editing = W.dirtyAt; buildIndex(); render('pawas'); toast('Plotting disimpan', 'ok');
     enqueue('pengawas.simpan', { id_periode: D.id_periode, pengawas: jp }, { label: 'Plotting pengawas', ok: d => { if (d.warnings && d.warnings.length) toast(d.warnings[0], ''); } });
   };
   if (A.msgs.length) confirmBox('Masih ada pelanggaran aturan', `Terdapat ${A.msgs.length} pelanggaran (mis. bentrok atau melebihi maksimal). Tetap simpan?`, 'Tetap simpan', kirim); else kirim();
 };
 ACT.pwSimpanAt = () => {
   const P = pwParse(); if (P.err) return toast(P.err, 'bad'); const W = S.pw;
-  const aturan = pgwAktif().map(g => ({ id_user: g.id_user, ...(W.aturan.per[g.id_user] || {}) })).filter(a => String(a.maks || '').trim() || String(a.sesi_ok || '').trim() || String(a.tanggal_libur || '').trim());
-  D.aturan = [...(String(W.aturan.maksDefault || '').trim() ? [{ id_periode: D.id_periode, id_user: '*', maks: String(W.aturan.maksDefault).trim(), sesi_ok: '', tanggal_libur: '' }] : []), ...aturan.map(a => ({ id_periode: D.id_periode, id_user: a.id_user, maks: String(a.maks || '').trim(), sesi_ok: String(a.sesi_ok || '').replace(/\s/g, ''), tanggal_libur: String(a.tanggal_libur || '').replace(/\s/g, '') }))];
+  const aturan = pgwAktif().map(g => ({ id_user: g.id_user, ...(W.aturan.per[g.id_user] || {}) })).filter(a => String(a.maks || '').trim() || String(a.sesi_ok || '').trim() || String(a.tanggal_libur || '').trim() || String(a.tanggal_ok || '').trim());
+  D.aturan = [...(String(W.aturan.maksDefault || '').trim() ? [{ id_periode: D.id_periode, id_user: '*', maks: String(W.aturan.maksDefault).trim(), sesi_ok: '', tanggal_libur: '', tanggal_ok: '' }] : []), ...aturan.map(a => ({ id_periode: D.id_periode, id_user: a.id_user, maks: String(a.maks || '').trim(), sesi_ok: String(a.sesi_ok || '').replace(/\s/g, ''), tanggal_libur: String(a.tanggal_libur || '').replace(/\s/g, ''), tanggal_ok: String(a.tanggal_ok || '').replace(/\s/g, '') }))];
   W.dirtyAt = false; S.ui.editing = W.dirty; render('pawas'); toast('Aturan disimpan', 'ok');
   enqueue('aturan.simpan', { id_periode: D.id_periode, maks_default: W.aturan.maksDefault, aturan }, { label: 'Aturan pengawas' });
 };

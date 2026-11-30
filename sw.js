@@ -1,6 +1,6 @@
 /* SIMA — Service Worker. Berkas statis: cache dulu (buka instan) + segarkan di latar belakang.
    Panggilan ke script.google.com (API) TIDAK PERNAH di-cache. Naikkan VERSI saat merilis agar cache lama dibuang. */
-const VERSI = 'sima-v2.4.0';
+const VERSI = 'sima-v2.4.1';
 const SHELL = ['./', './index.html', './css/style.css', './js/config.js', './js/app.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 

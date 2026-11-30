@@ -1015,7 +1015,7 @@ function tempelanData(c) {
       const pg = (D.jp.find(j => j.id_sesi === s.id_sesi && j.no_ruang === no) || {}).id_pengawas, u = pg && D.pengguna.find(x => x.id_user === pg);
       const sama = jj.every(j => mj[j] === mj[jj[0]]);
       out.push({
-        no, ruang: (IX.rm[no] || {}).nama_ruang || no, sesi: s, total: jj.reduce((t, j) => t + cnt[j], 0),
+        no, ruang: String(no), sesi: s, total: jj.reduce((t, j) => t + cnt[j], 0),
         jenjang: jj.map(j => ({ j, n: cnt[j], mapel: mj[j], kelas: /\//.test(mj[j]) ? Object.keys(kls[j]).sort().map(k => ({ k, n: kls[j][k] })) : null })),
         mapelSama: sama ? mj[jj[0]] : '', dur, ke: ordinal, pengawas: u ? u.nama : ''
       });

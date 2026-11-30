@@ -858,7 +858,7 @@ VIEWS.cetak = () => {
   ${c.dok === 'hadir' || c.dok === 'semua' ? `<label class="field"><span>Sesi untuk daftar hadir</span><select class="inp" data-ch="cSesi"><option value="">— kosongkan (isi manual) —</option><option value="*" ${c.sesi === '*' ? 'selected' : ''}>SEMUA sesi (satu set per sesi, ditandatangani pengawas)</option>${sl.map(s => `<option value="${esc(s.id_sesi)}" ${c.sesi === s.id_sesi ? 'selected' : ''}>${esc(labelSesi(s))}</option>`).join('')}</select></label>
   <label class="field"><span>Pembagian lembar</span><select class="inp" data-ch="cPisah"><option value="1" ${c.pisah !== '0' ? 'selected' : ''}>Per kelas (1 lembar per kelas di ruang)</option><option value="0" ${c.pisah === '0' ? 'selected' : ''}>Satu lembar per ruang</option></select></label>` : ''}</div>
   <p class="help" style="margin-top:10px">Lingkup: ${cetakRuang().length} ruang · ${cetakRuang().reduce((t, n) => t + pesertaCetak(n).length, 0)} peserta.</p>
-  <button class="btn" id="btnPdf" data-act="buatPdf" style="margin-top:14px">${ic('print')}Buat PDF</button></div>`;
+  <button class="btn" id="btnPdf" data-act="buatPdf" style="margin-top:14px">${ic('print')}Buat PDF</button></div>${cardTempelan()}`;
 };
 ['cDok:dok', 'cLing:ling', 'cRuang:ruang', 'cKelas:kelas', 'cSesi:sesi', 'cPisah:pisah'].forEach(x => { const [n, f] = x.split(':'); INP[n] = el => { S.ui.cetak[f] = el.value; if (n === 'cLing' || n === 'cDok') { S.ui.cetak.ruang = S.ui.cetak.kelas = ''; } render('cetak'); }; });
 function cetakRuang() {
@@ -995,6 +995,100 @@ ACT.buatPdf = async el => {
 };
 ACT.pdfDl = () => { if (S.pdf) { try { S.pdf.doc.save(S.pdf.nama); } catch (e) { toast('Unduhan diblokir browser: ' + e.message, 'bad'); } } };
 ACT.pdfOpen = () => { if (S.pdf && S.pdf.url) { const w = window.open(S.pdf.url, '_blank'); if (!w) toast('Tab baru diblokir. Gunakan Unduh PDF.', 'bad'); } };
+
+/* ============ TEMPELAN SOAL (2 tempelan per lembar A4) ============ */
+/** Susun data tempelan: per sesi (urut waktu) × ruang yang punya tes. Jenjang tanpa tes / berjumlah 0 disembunyikan. */
+function tempelanData(c) {
+  const sl = sesiUrut().filter(s => c.ling === 'semua' || (c.ling === 'hari' && s.tanggal === c.hari) || (c.ling === 'sesi' && s.id_sesi === c.sesi));
+  const ruang = Object.keys(IX.penR).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true })), out = [];
+  const mnt = t => { const m = /^(\d+):(\d+)/.exec(String(t || '')); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+  sl.forEach((s, si) => {
+    const mj = {}; (D.mapel || []).forEach(m => { if (m.id_sesi === s.id_sesi && String(m.mapel || '').trim()) mj[m.jenjang] = String(m.mapel).trim(); });
+    const a = mnt(s.jam_mulai), b = mnt(s.jam_selesai), dur = a != null && b != null && b > a ? b - a : null;
+    const ordinal = sesiUrut().filter(x => x.tanggal === s.tanggal).findIndex(x => x.id_sesi === s.id_sesi) + 1;
+    ruang.forEach(no => {
+      if (!ruangButuh(s.id_sesi, no)) return;
+      const cnt = {}, kls = {};
+      (IX.penR[no] || []).forEach(x => { const p = IX.pm[x.id_peserta]; if (!p || !mj[p.jenjang]) return; cnt[p.jenjang] = (cnt[p.jenjang] || 0) + 1; const k = kls[p.jenjang] = kls[p.jenjang] || {}; k[p.kode_kelas] = (k[p.kode_kelas] || 0) + 1; });
+      const jj = Object.keys(cnt).filter(j => cnt[j] > 0).sort((x, y) => (URUT_JENJANG[x] || 9) - (URUT_JENJANG[y] || 9));
+      if (!jj.length) return;
+      const pg = (D.jp.find(j => j.id_sesi === s.id_sesi && j.no_ruang === no) || {}).id_pengawas, u = pg && D.pengguna.find(x => x.id_user === pg);
+      const sama = jj.every(j => mj[j] === mj[jj[0]]);
+      out.push({
+        no, ruang: (IX.rm[no] || {}).nama_ruang || no, sesi: s, total: jj.reduce((t, j) => t + cnt[j], 0),
+        jenjang: jj.map(j => ({ j, n: cnt[j], mapel: mj[j], kelas: /\//.test(mj[j]) ? Object.keys(kls[j]).sort().map(k => ({ k, n: kls[j][k] })) : null })),
+        mapelSama: sama ? mj[jj[0]] : '', dur, ke: ordinal, pengawas: u ? u.nama : ''
+      });
+    });
+  });
+  return out;
+}
+function tempelanLingkup() {
+  const c = S.ui.tmp = Object.assign({ ling: 'semua', hari: '', sesi: '' }, S.ui.tmp || {}), sl = sesiUrut(), hari = [...new Set(sl.map(s => s.tanggal))];
+  if (!c.hari || !hari.includes(c.hari)) c.hari = hari[0] || ''; if (!c.sesi || !sl.some(s => s.id_sesi === c.sesi)) c.sesi = (sl[0] || {}).id_sesi || '';
+  return c;
+}
+function cardTempelan() {
+  const c = tempelanLingkup(), sl = sesiUrut(), hari = [...new Set(sl.map(s => s.tanggal))];
+  if (!sl.length) return `<div class="card" style="margin-top:16px"><div class="card-h"><h3>Tempelan Soal</h3></div><p class="help">Belum ada sesi. Isi dulu di menu Sesi &amp; Mapel.</p></div>`;
+  const n = tempelanData(c).length;
+  return `<div class="card" style="margin-top:16px"><div class="card-h"><h3>Tempelan Soal (untuk map/amplop soal)</h3></div>
+  <p class="help" style="margin-bottom:6px">Satu tempelan per ruang per sesi, <b>2 tempelan per lembar A4</b>. Jumlah &amp; mapel diambil dari penempatan peserta dan isian Sesi &amp; Mapel; jenjang yang tidak ujian (jumlah 0) disembunyikan; pengawas dari plotting yang tersimpan.</p>
+  <div class="row"><label class="field"><span>Cetak</span><select class="inp" data-ch="tLing"><option value="semua" ${c.ling === 'semua' ? 'selected' : ''}>Seluruhnya (semua sesi)</option><option value="hari" ${c.ling === 'hari' ? 'selected' : ''}>Per hari</option><option value="sesi" ${c.ling === 'sesi' ? 'selected' : ''}>Per sesi</option></select></label>
+  ${c.ling === 'hari' ? `<label class="field"><span>Hari</span><select class="inp" data-ch="tHari">${hari.map(h => `<option value="${esc(h)}" ${c.hari === h ? 'selected' : ''}>${esc(tglPanjang(h))}</option>`).join('')}</select></label>` : ''}
+  ${c.ling === 'sesi' ? `<label class="field"><span>Sesi</span><select class="inp" data-ch="tSesi">${sl.map(s => `<option value="${esc(s.id_sesi)}" ${c.sesi === s.id_sesi ? 'selected' : ''}>${esc(labelSesi(s))}</option>`).join('')}</select></label>` : ''}</div>
+  <p class="help" style="margin-top:10px">${n} tempelan · ${Math.ceil(n / 2)} lembar.</p>
+  <button class="btn" data-act="tempelanPdf" style="margin-top:12px" ${n ? '' : 'disabled'}>${ic('print')}Buat PDF Tempelan</button></div>`;
+}
+['tLing:ling', 'tHari:hari', 'tSesi:sesi'].forEach(x => { const [n, f] = x.split(':'); INP[n] = el => { S.ui.tmp = S.ui.tmp || {}; S.ui.tmp[f] = el.value; render('cetak'); }; });
+function tempelanGambar(doc, y0, t) {
+  const P = D.pengaturan || {}, per = IX.per || {}, W = 210, X = 12, BW = W - 24, BH = 134, LW = 40;
+  doc.setDrawColor(0); doc.setLineWidth(.6); doc.rect(X, y0, BW, BH);
+  let tx = W / 2;
+  if (D.logoData) { try { doc.addImage(D.logoData, /png/i.test(D.logoData.slice(0, 30)) ? 'PNG' : 'JPEG', X + 4, y0 + 4, 18, 18); } catch (e) { } }
+  doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text(String(per.nama || 'ASESMEN').toUpperCase(), tx, y0 + 10, { align: 'center' });
+  doc.setFontSize(11.5); doc.text(String(P.nama_madrasah || '').toUpperCase(), tx, y0 + 16.5, { align: 'center' });
+  doc.setFontSize(10.5); doc.text('TAHUN AJARAN ' + (per.tahun_ajaran || ''), tx, y0 + 22.5, { align: 'center' });
+  doc.setLineWidth(.5); doc.line(X, y0 + 26, X + BW, y0 + 26);
+  const jmlLines = [t.jenjang.map(j => 'Kelas ' + j.j + ' = ' + j.n).join('     ')].concat(t.jenjang.filter(j => j.kelas).map(j => j.j + ':  ' + j.kelas.map(k => k.k + ' = ' + k.n).join('   ')));
+  const mapelBaris = t.mapelSama ? [{ l: '', v: t.mapelSama }] : t.jenjang.map(j => ({ l: 'Kelas ' + j.j + ': ', v: j.mapel }));
+  const mapelWrapped = []; doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
+  mapelBaris.forEach(b => { doc.splitTextToSize(b.l + b.v, BW - LW - 8).forEach(x => mapelWrapped.push(x)); });
+  const dur = t.dur ? ' (' + t.dur + ' Menit)' : '', sesiTxt = (t.sesi.label || 'Sesi') + (t.sesi.jam_mulai ? '' : '');
+  const rows = [
+    { l: 'RUANG', h: 13, f: y => { doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.text(String(t.ruang), X + LW + 4, y + 9.5); } },
+    { l: 'JUMLAH', h: 11 + jmlLines.length * 5.2, f: y => { doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(t.total + ' peserta', X + LW + 4, y + 8); doc.setFontSize(11); jmlLines.forEach((s, i) => { doc.setFont('helvetica', i ? 'normal' : 'bold'); doc.text(s, X + LW + 4, y + 14 + i * 5.2); }); } },
+    { l: 'WAKTU', h: 11, f: y => { doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text((t.sesi.jam_mulai || '') + ' - ' + (t.sesi.jam_selesai || '') + dur, X + LW + 4, y + 7.5); } },
+    { l: 'HARI', h: 11, f: y => { doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(tglPanjang(t.sesi.tanggal), X + LW + 4, y + 7.5); } },
+    { l: 'MAPEL', h: 7 + mapelWrapped.length * 5.8, f: y => { doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); mapelWrapped.forEach((s, i) => doc.text(s, X + LW + 4, y + 7 + i * 5.8)); } },
+    { l: 'PENGAWAS', h: 11, f: y => { doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.text(doc.splitTextToSize(t.pengawas || '-', BW - LW - 8)[0], X + LW + 4, y + 7.5); } },
+    { l: 'SESI', h: 11, f: y => { doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.text(sesiTxt, X + LW + 4, y + 7.5); } }
+  ];
+  let y = y0 + 26; const avail = y0 + BH - y, need = rows.reduce((s, r) => s + r.h, 0), k = Math.min(avail / need, 1.5);
+  rows.forEach(r => {
+    const h = r.h * k; doc.setLineWidth(.3); doc.line(X, y, X + BW, y); doc.line(X + LW, y, X + LW, y + h);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(r.l, X + 4, y + Math.min(h / 2 + 1.6, 8)); r.f(y); y += h;
+  });
+  doc.setLineWidth(.3); doc.line(X, y, X + BW, y);
+}
+ACT.tempelanPdf = async el => {
+  el.disabled = true; const old = el.innerHTML; el.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:3px"></span>Membuat PDF…';
+  try {
+    await libPdf(); const { jsPDF } = window.jspdf, data = tempelanData(tempelanLingkup());
+    if (!data.length) throw new Error('Tidak ada tempelan untuk lingkup ini.');
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    data.forEach((t, i) => {
+      if (i && i % 2 === 0) doc.addPage('a4', 'portrait');
+      const y0 = i % 2 === 0 ? 10 : 153;
+      tempelanGambar(doc, y0, t);
+      if (i % 2 === 0) { doc.setLineDash([2, 2], 0); doc.setLineWidth(.2); doc.setDrawColor(120); doc.line(5, 148.5, 205, 148.5); doc.setLineDash([], 0); doc.setDrawColor(0); }
+    });
+    const n = doc.getNumberOfPages(); let url = ''; try { url = URL.createObjectURL(doc.output('blob')); } catch (e) { }
+    S.pdf = { doc, url, nama: 'tempelan-soal.pdf' };
+    modal({ title: 'PDF siap', sticky: true, body: `<div class="note ok">${ic('check')}<span><b>Tempelan Soal</b> berhasil dibuat — ${data.length} tempelan, ${n} halaman (2 per lembar).</span></div><p class="help" style="margin-top:12px">Tekan <b>Unduh PDF</b>, lalu cetak dari file tersebut dengan ukuran A4 skala 100%.</p>`, foot: `<button class="btn ghost" data-act="closeModal">Tutup</button>${url ? `<button class="btn ghost" data-act="pdfOpen">Buka di tab baru</button>` : ''}<button class="btn" data-act="pdfDl">${ic('down')}Unduh PDF</button>` });
+  } catch (e) { toast('Gagal membuat PDF: ' + (e && e.message || e), 'bad', 8000); }
+  el.disabled = false; el.innerHTML = old;
+};
 
 
 /* ============ JADWAL TES (admin) ============ */

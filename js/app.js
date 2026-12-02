@@ -1168,7 +1168,7 @@ VIEWS.laporan = () => {
   return `<div class="card"><div class="card-h"><h3>Progres Laporan Pengawas</h3><select class="inp" style="width:auto" data-ch="lt" aria-label="Tanggal"><option value="">Semua tanggal</option>${tg.map(t => `<option value="${t}" ${f === t ? 'selected' : ''}>${esc(tglKK(t))}</option>`).join('')}</select></div>
   <div class="note ${sent === rows.length && rows.length ? 'ok' : ''}" style="margin-bottom:14px">${ic(sent === rows.length && rows.length ? 'check' : 'alert')}<span><b>${sent}/${rows.length}</b> ruang sudah mengirim laporan.</span></div>
   ${rows.length ? `<div class="tw"><table><thead><tr><th>Sesi</th><th>Ruang</th><th>Pengawas</th><th>Status</th><th>Tidak hadir</th><th></th></tr></thead><tbody>${rows.map(({ s, j }) => { const l = IX.lap[s.id_sesi + '|' + j.no_ruang], ab = IX.keh[s.id_sesi + '|' + j.no_ruang] || [], u = (D.pengguna || []).find(x => x.id_user === j.id_pengawas); const c = { S: 0, I: 0, A: 0 }; ab.forEach(a => c[a.status]++);
-    return `<tr><td>${esc(s.label || '')} <span class="help">${esc(tglKK(s.tanggal))} ${esc(s.jam_mulai)}</span></td><td>R${esc(j.no_ruang)}</td><td>${esc(u ? u.nama : '—')}</td><td>${l ? pill('H', 'Terkirim') : pill('mute', 'Belum')}</td><td>${l ? `${c.S ? pill('S', 'S ' + c.S) : ''} ${c.I ? pill('I', 'I ' + c.I) : ''} ${c.A ? pill('A', 'A ' + c.A) : ''}${!ab.length ? '<span class="help">semua hadir</span>' : ''}` : '—'}</td><td style="text-align:right">${(l || bolehKelola()) ? `<button class="btn ghost sm" data-act="lapKor" data-s="${esc(s.id_sesi)}" data-r="${esc(j.no_ruang)}">${l ? (bolehKelola() ? 'Koreksi' : 'Lihat') : 'Isi'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : kosong('clip', 'Tidak ada penugasan pada tanggal ini.')}</div>`;
+    return `<tr><td>${esc(s.label || '')} <span class="help">${esc(tglKK(s.tanggal))} ${esc(s.jam_mulai)}</span></td><td>R${esc(j.no_ruang)}</td><td>${esc(u ? u.nama : '—')}</td><td>${l ? pill('H', 'Terkirim') : pill('mute', 'Belum')}</td><td>${l ? `${c.S ? pill('S', 'S ' + c.S) : ''} ${c.I ? pill('I', 'I ' + c.I) : ''} ${c.A ? pill('A', 'A ' + c.A) : ''}${!ab.length ? '<span class="help">semua hadir</span>' : ''}` : '—'}</td><td style="text-align:right">${(l || bolehKelola()) ? `<button class="btn ghost sm" data-act="lapKor" data-s="${esc(s.id_sesi)}" data-r="${esc(j.no_ruang)}">${l ? (bolehKelola() ? 'Koreksi' : 'Lihat') : 'Isi'}</button>` : ''}${l && bolehKelola() ? ` <button class="btn ghost sm" data-act="lapBatal" data-s="${esc(s.id_sesi)}" data-r="${esc(j.no_ruang)}">Batal kirim</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : kosong('clip', 'Tidak ada penugasan pada tanggal ini.')}</div>`;
 };
 INP.lt = el => { S.ui.lt = el.value; render('laporan'); };
 ACT.lapKor = el => {
@@ -1176,6 +1176,14 @@ ACT.lapKor = el => {
   const ab = abOpen(el.dataset.s, el.dataset.r, true);
   modal({ title: `${ab.locked ? 'Lihat' : 'Koreksi'} laporan — Ruang ${ab.no}`, wide: true, sticky: true, body: `<div id="abBox">${abHtml(ab)}</div>`, foot: `<button class="btn ghost" data-act="abBatal">Batal</button><button class="btn" id="korOk">${ic('check')}Simpan Koreksi</button>` });
   $('#korOk').onclick = () => abSubmit(() => { closeModal(); render('laporan'); });
+};
+ACT.lapBatal = el => {
+  const sid = el.dataset.s, no = el.dataset.r, s = IX.sm[sid] || {};
+  confirmBox('Batalkan kirim laporan?', `Laporan ruang <b>${esc(no)}</b> · ${esc(s.label || '')} akan dibuka lagi. Data kehadiran yang sudah diisi tetap ada dan bisa diperbaiki, lalu <b>dikirim ulang</b>. Selama belum dikirim ulang, ruang ini tercatat <b>belum lapor</b>.`, 'Batalkan Kirim', () => {
+    D.laporan = D.laporan.filter(l => l.id_sesi + '|' + l.no_ruang !== sid + '|' + no); const pgw = !bolehKelola(); S.ab = null; S.ui.editing = false; closeModal(); buildIndex();
+    enqueue('laporan.batal', { id_periode: D.id_periode, id_sesi: sid, no_ruang: no }, { persist: true, label: 'Batal kirim laporan', ok: () => fetchBoot(true) });
+    toast('Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.', 'ok'); if (pgw) { abOpen(sid, no, false); go('plapor'); } else render('laporan');
+  }, true);
 };
 ACT.abBatal = () => { S.ab = null; S.ui.editing = false; closeModal(); };
 
@@ -1185,35 +1193,63 @@ function rekapRows() {
   rekap().forEach(r => {
     if (f.sesi && r.s.id_sesi !== f.sesi) return; if (f.ruang && r.no_ruang !== f.ruang) return;
     const am = {}; r.ab.forEach(a => am[a.id_peserta] = a);
-    (IX.penR[r.no_ruang] || []).forEach(x => { const p = IX.pm[x.id_peserta]; if (!p) return; if (f.kelas && p.kode_kelas !== f.kelas) return; const a = am[x.id_peserta], st = a ? a.status : 'H'; if (f.st && f.st !== st) return;
-      out.push({ tanggal: r.s.tanggal, sesi: r.s.label || '', jam: r.s.jam_mulai, ruang: r.no_ruang, kursi: x.no_kursi, nama: p.nama, kelas: p.kode_kelas, status: st, keterangan: a ? a.keterangan : '', oleh: a ? a.dicatat_oleh : '' }); });
+    (IX.penR[r.no_ruang] || []).forEach(x => { const p = IX.pm[x.id_peserta]; if (!p) return; if (f.kelas && p.kode_kelas !== f.kelas) return; const a = am[x.id_peserta], st = a ? a.status : 'H'; if (String(f.sts === undefined ? 'SIA' : f.sts).indexOf(st) < 0) return; if (f.q && (String(x.no_kartu || '') + ' ' + p.nama).toLowerCase().indexOf(String(f.q).toLowerCase().trim()) < 0) return;
+      out.push({ tanggal: r.s.tanggal, sesi: r.s.label || '', jam: r.s.jam_mulai, ruang: r.no_ruang, kursi: x.no_kursi, no_tes: x.no_kartu || '', nama: p.nama, kelas: p.kode_kelas, status: st, keterangan: a ? a.keterangan : '', oleh: a ? a.dicatat_oleh : '' }); });
   });
   return out.sort((a, b) => (a.tanggal + a.jam + a.ruang + String(a.kursi).padStart(3, '0')).localeCompare(b.tanggal + b.jam + b.ruang + String(b.kursi).padStart(3, '0')));
 }
 VIEWS.rekap = () => {
-  const f = S.ui.rf = Object.assign({ sesi: '', ruang: '', kelas: '', st: '' }, S.ui.rf || {}), rows = rekapRows(), c = { H: 0, S: 0, I: 0, A: 0 }; rows.forEach(r => c[r.status]++);
+  const f = S.ui.rf = Object.assign({ sesi: '', ruang: '', kelas: '', sts: 'SIA', q: '' }, S.ui.rf || {}), rows = rekapRows(), c = { H: 0, S: 0, I: 0, A: 0 }; rows.forEach(r => c[r.status]++);
   const pg = Math.max(0, Math.min(S.ui.rpg || 0, Math.ceil(rows.length / 100) - 1)); S.ui.rpg = pg;
   const o = (arr, v, fn) => arr.map(a => `<option value="${esc(fn[0](a))}" ${v === fn[0](a) ? 'selected' : ''}>${esc(fn[1](a))}</option>`).join('');
   return `<div class="card"><div class="card-h"><h3>Rekap Kehadiran</h3><button class="btn ghost sm" data-act="expRekap" data-f="xlsx">${ic('down')}Excel</button><button class="btn ghost sm" data-act="expRekap" data-f="pdf">${ic('down')}PDF</button></div>
   <p class="help" style="margin-bottom:10px">Muncul otomatis setelah pengawas mengirim laporan. Peserta tanpa catatan dihitung Hadir.</p>
-  <div class="toolbar"><select class="inp" data-ch="rfS"><option value="">Semua sesi</option>${o(sesiUrut(), f.sesi, [s => s.id_sesi, labelSesi])}</select><select class="inp" data-ch="rfR"><option value="">Semua ruang</option>${o(Object.keys(IX.penR).sort(), f.ruang, [n => n, n => 'Ruang ' + n])}</select><select class="inp" data-ch="rfK"><option value="">Semua kelas</option>${o(kelasList(), f.kelas, [k => k.kode_kelas, k => k.kode_kelas])}</select><select class="inp" data-ch="rfT"><option value="">Semua status</option>${['H', 'S', 'I', 'A'].map(k => `<option value="${k}" ${f.st === k ? 'selected' : ''}>${ST[k]}</option>`).join('')}</select></div>
+  <div class="toolbar"><select class="inp" data-ch="rfS"><option value="">Semua sesi</option>${o(sesiUrut(), f.sesi, [s => s.id_sesi, labelSesi])}</select><select class="inp" data-ch="rfR"><option value="">Semua ruang</option>${o(Object.keys(IX.penR).sort(), f.ruang, [n => n, n => 'Ruang ' + n])}</select><select class="inp" data-ch="rfK"><option value="">Semua kelas</option>${o(kelasList(), f.kelas, [k => k.kode_kelas, k => k.kode_kelas])}</select><input class="inp" data-ch="rfQ" value="${esc(f.q)}" placeholder="Cari no tes / nama (Enter)" aria-label="Cari no tes atau nama" style="max-width:210px"></div>
+  <div class="row" style="margin:-4px 0 10px;gap:14px" role="group" aria-label="Status yang ditampilkan"><span class="help">Tampilkan:</span>${['H', 'S', 'I', 'A'].map(k => `<label class="tick" style="padding:3px 10px"><input type="checkbox" data-ch="rfTs" data-k="${k}" ${f.sts.indexOf(k) >= 0 ? 'checked' : ''}> ${ST[k]}</label>`).join('')}</div>
   <div class="cnt"><div class="H"><b>${c.H}</b>Hadir</div><div class="S"><b>${c.S}</b>Sakit</div><div class="I"><b>${c.I}</b>Izin</div><div class="A"><b>${c.A}</b>Alfa</div></div>
-  ${rows.length ? `<div class="tw"><table><thead><tr><th>Tanggal</th><th>Sesi</th><th>Ruang</th><th class="n">Kursi</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${rows.slice(pg * 100, pg * 100 + 100).map(r => `<tr><td>${esc(tglKK(r.tanggal))}</td><td>${esc(r.sesi)}</td><td>R${esc(r.ruang)}</td><td class="n">${esc(r.kursi)}</td><td>${esc(r.nama)}</td><td>${esc(r.kelas)}</td><td>${pill(r.status)}</td><td class="w">${esc(r.keterangan)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><span>${rows.length} baris</span><button class="btn ghost sm" data-act="rkPage" data-d="-1" ${pg <= 0 ? 'disabled' : ''}>Sebelumnya</button><span>${pg + 1}/${Math.ceil(rows.length / 100)}</span><button class="btn ghost sm" data-act="rkPage" data-d="1" ${(pg + 1) * 100 >= rows.length ? 'disabled' : ''}>Berikutnya</button></div>` : kosong('chart', 'Belum ada laporan yang cocok dengan filter.')}</div>
+  ${rows.length ? `<div class="tw"><table><thead><tr><th>Tanggal</th><th>Sesi</th><th>Ruang</th><th class="n">Kursi</th><th>No Tes</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${rows.slice(pg * 100, pg * 100 + 100).map(r => `<tr><td>${esc(tglKK(r.tanggal))}</td><td>${esc(r.sesi)}</td><td>R${esc(r.ruang)}</td><td class="n">${esc(r.kursi)}</td><td>${esc(r.no_tes)}</td><td>${esc(r.nama)}</td><td>${esc(r.kelas)}</td><td>${pill(r.status)}</td><td class="w">${esc(r.keterangan)}</td></tr>`).join('')}</tbody></table></div><div class="pager"><span>${rows.length} baris</span><button class="btn ghost sm" data-act="rkPage" data-d="-1" ${pg <= 0 ? 'disabled' : ''}>Sebelumnya</button><span>${pg + 1}/${Math.ceil(rows.length / 100)}</span><button class="btn ghost sm" data-act="rkPage" data-d="1" ${(pg + 1) * 100 >= rows.length ? 'disabled' : ''}>Berikutnya</button></div>` : kosong('chart', 'Belum ada laporan yang cocok dengan filter.')}</div>
   <div class="grid g2" style="margin-top:20px"><div class="card"><div class="card-h"><h3>Kehadiran per Kelas</h3></div>${rows.length ? cbox('rKelas', 0, 'Grafik batang bertumpuk kehadiran per kelas') : kosong('chart', 'Tidak ada data.')}</div><div class="card"><div class="card-h"><h3>Kehadiran per Sesi</h3></div>${rows.length ? cbox('rSesi', 0, 'Grafik batang bertumpuk kehadiran per sesi') : kosong('chart', 'Tidak ada data.')}</div></div>`;
 };
-[['rfS', 'sesi'], ['rfR', 'ruang'], ['rfK', 'kelas'], ['rfT', 'st']].forEach(([n, k]) => INP[n] = el => { S.ui.rf[k] = el.value; S.ui.rpg = 0; render('rekap'); });
+[['rfS', 'sesi'], ['rfR', 'ruang'], ['rfK', 'kelas'], ['rfQ', 'q']].forEach(([n, k]) => INP[n] = el => { S.ui.rf[k] = el.value; S.ui.rpg = 0; render('rekap'); });
+INP.rfTs = el => { const f = S.ui.rf; let v = String(f.sts === undefined ? 'SIA' : f.sts).split('').filter(x => x !== el.dataset.k).join(''); if (el.checked) v += el.dataset.k; f.sts = ['H', 'S', 'I', 'A'].filter(k => v.indexOf(k) >= 0).join(''); S.ui.rpg = 0; render('rekap'); };
 ACT.rkPage = el => { S.ui.rpg = (S.ui.rpg || 0) + Number(el.dataset.d); render('rekap'); };
 AFTER.rekap = () => {
   const W = WARNA(), rows = rekapRows(); const grp = fn => { const m = {}; rows.forEach(r => { const k = fn(r); (m[k] = m[k] || { H: 0, S: 0, I: 0, A: 0 })[r.status]++; }); return m; };
   const mk = (id, m) => { const ks = Object.keys(m).sort(); chart(id, { type: 'bar', data: { labels: ks, datasets: ['H', 'S', 'I', 'A'].map(k => ({ label: ST[k], data: ks.map(x => m[x][k]), backgroundColor: W[k] })) }, options: { plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true } } } }); };
   if (rows.length) { mk('rKelas', grp(r => r.kelas)); mk('rSesi', grp(r => tglKK(r.tanggal).slice(0, -5) + ' ' + r.jam)); }
 };
+/** Ringkasan per kelas (tidak terpengaruh filter tabel): total per kelas, dan per sesi × kelas lengkap dengan nama yang tidak berangkat. */
+function rekapRingkas() {
+  const per = {}, tot = {}, murid = {};
+  Object.values(IX.pm).forEach(p => { murid[p.kode_kelas] = (murid[p.kode_kelas] || 0) + 1; });
+  rekap().forEach(r => {
+    const am = {}; r.ab.forEach(a => am[a.id_peserta] = a);
+    (IX.penR[r.no_ruang] || []).forEach(x => {
+      const p = IX.pm[x.id_peserta]; if (!p) return; const a = am[x.id_peserta], st = a ? a.status : 'H', k = r.s.id_sesi + '|' + p.kode_kelas;
+      const o = per[k] = per[k] || { s: r.s, kelas: p.kode_kelas, H: 0, S: 0, I: 0, A: 0, nama: [] }; o[st]++; if (st !== 'H') o.nama.push(p.nama + ' (' + st + ')');
+      const t = tot[p.kode_kelas] = tot[p.kode_kelas] || { H: 0, S: 0, I: 0, A: 0, uniq: {} }; t[st]++; if (st !== 'H') t.uniq[p.id_peserta] = 1;
+    });
+  });
+  const pc = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+  const kelasHead = ['Kelas', 'Jumlah murid', 'Sakit', 'Izin', 'Alfa', 'Total tidak berangkat', 'Murid pernah tidak berangkat', '% tidak berangkat'];
+  const kelasBody = Object.keys(murid).sort().map(k => { const t = tot[k] || { H: 0, S: 0, I: 0, A: 0, uniq: {} }, tb = t.S + t.I + t.A; return [k, murid[k], t.S, t.I, t.A, tb, Object.keys(t.uniq).length, pc(tb, tb + t.H)]; });
+  const sesiHead = ['Tanggal', 'Sesi', 'Jam', 'Kelas', 'Jumlah murid kelas', 'Hadir', 'Sakit', 'Izin', 'Alfa', 'Total tidak berangkat', '% tidak berangkat', 'Nama yang tidak berangkat'];
+  const sesiBody = Object.values(per).sort((a, b) => (a.s.tanggal + a.s.jam_mulai + a.kelas).localeCompare(b.s.tanggal + b.s.jam_mulai + b.kelas)).map(o => { const tb = o.S + o.I + o.A; return [o.s.tanggal, o.s.label || '', o.s.jam_mulai, o.kelas, murid[o.kelas] || 0, o.H, o.S, o.I, o.A, tb, pc(tb, tb + o.H), o.nama.join(', ')]; });
+  return { kelasHead, kelasBody, sesiHead, sesiBody };
+}
 ACT.expRekap = async el => {
   const rows = rekapRows(); if (!rows.length) return toast('Belum ada data untuk diekspor.', 'bad');
-  const head = ['Tanggal', 'Sesi', 'Ruang', 'Kursi', 'Nama', 'Kelas', 'Status', 'Keterangan', 'Dicatat oleh'], body = rows.map(r => [r.tanggal, r.sesi, r.ruang, r.kursi, r.nama, r.kelas, ST[r.status], r.keterangan, r.oleh]);
+  const head = ['Tanggal', 'Sesi', 'Ruang', 'Kursi', 'No Tes', 'Nama', 'Kelas', 'Status', 'Keterangan', 'Dicatat oleh'], body = rows.map(r => [r.tanggal, r.sesi, r.ruang, r.kursi, r.no_tes, r.nama, r.kelas, ST[r.status], r.keterangan, r.oleh]), R = rekapRingkas();
   try {
-    if (el.dataset.f === 'pdf') { await libPdf(); const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' }); const y = kopPdf(doc, 297, 8); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('REKAP KEHADIRAN ' + (IX.per.nama || '').toUpperCase(), 148.5, y, { align: 'center' }); doc.autoTable({ startY: y + 4, head: [head], body, styles: { fontSize: 8, cellPadding: 1.4 }, headStyles: { fillColor: [15, 110, 102] }, margin: { left: 14, right: 14 } }); doc.save('rekap-kehadiran.pdf'); }
-    else { await lib('xlsx'); const ws = XLSX.utils.aoa_to_sheet([head].concat(body)), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Rekap'); XLSX.writeFile(wb, 'rekap-kehadiran.xlsx'); }
+    if (el.dataset.f === 'pdf') {
+      await libPdf(); const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' }); const y = kopPdf(doc, 297, 8); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('REKAP KEHADIRAN ' + (IX.per.nama || '').toUpperCase(), 148.5, y, { align: 'center' });
+      doc.autoTable({ startY: y + 4, head: [head], body, styles: { fontSize: 8, cellPadding: 1.4 }, headStyles: { fillColor: [15, 110, 102] }, margin: { left: 14, right: 14 } });
+      doc.addPage('a4', 'landscape'); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('RINGKASAN KETIDAKHADIRAN PER KELAS', 148.5, 16, { align: 'center' });
+      doc.autoTable({ startY: 22, head: [R.kelasHead], body: R.kelasBody, styles: { fontSize: 9, cellPadding: 1.6 }, headStyles: { fillColor: [15, 110, 102] }, margin: { left: 14, right: 14 } }); doc.save('rekap-kehadiran.pdf');
+    } else {
+      await lib('xlsx'); const wb = XLSX.utils.book_new(), add = (h, b, n, w) => { const ws = XLSX.utils.aoa_to_sheet([h].concat(b)); ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, n); };
+      add(head, body, 'Rekap', [12, 14, 7, 7, 10, 30, 9, 9, 28, 14]); add(R.kelasHead, R.kelasBody, 'Ringkasan Kelas', [10, 14, 8, 8, 8, 18, 24, 16]); add(R.sesiHead, R.sesiBody, 'Per Sesi per Kelas', [12, 14, 8, 9, 18, 8, 8, 8, 8, 18, 16, 70]); XLSX.writeFile(wb, 'rekap-kehadiran.xlsx');
+    }
   } catch (e) { toast(e.message, 'bad'); }
 };
 
@@ -1415,7 +1451,7 @@ VIEWS.plapor = () => {
   if (!ab) { const t = tugasSaya().filter(x => !IX.lap[x.id_sesi + '|' + x.no_ruang]); return `<div class="card"><div class="card-h"><h3>Pilih ruang untuk dilaporkan</h3></div>${t.length ? t.map(x => `<button class="tugas" style="${laporTerkunci(x.id_sesi, x.no_ruang) ? 'opacity:.55' : ''}" data-act="pBuka" data-s="${esc(x.id_sesi)}" data-r="${esc(x.no_ruang)}"><h4>Ruang ${esc(x.no_ruang)} · ${esc(x.sesi.label || '')}</h4><div class="help">${esc(tglKK(x.sesi.tanggal))} ${esc(x.sesi.jam_mulai)}${laporTerkunci(x.id_sesi, x.no_ruang) ? ' · 🔒 ' + esc(infoKunci(x.sesi).toLowerCase()) : ''}</div></button>`).join('') : kosong('check', 'Semua laporan sudah terkirim. Terima kasih!')}</div>`; }
   const s = IX.sm[ab.sid] || {};
   return `<div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><h3 style="font-size:20px">Ruang ${esc(ab.no)} · ${esc(s.label || '')}</h3><div class="help">${esc(tglPanjang(s.tanggal))} · ${esc(s.jam_mulai)}–${esc(s.jam_selesai)}</div><div style="font-weight:700">${esc(mapelRuang(ab.sid, ab.no))}</div></div><button class="ibtn" data-act="pTutup" aria-label="Kembali">${ic('x')}</button></div><div id="abBox">${abHtml(ab)}</div>
-  ${ab.locked ? '' : `<div class="savebar"><span>Draf tersimpan di perangkat</span><button class="btn warn" data-act="pKirim">${ic('send')}Kirim Laporan Sesi</button></div>`}</div>`;
+  ${ab.locked ? `<div class="savebar"><span>Laporan terkirim & terkunci</span><button class="btn danger" data-act="lapBatal" data-s="${esc(ab.sid)}" data-r="${esc(ab.no)}">Batal Kirim</button></div>` : `<div class="savebar"><span>Draf tersimpan di perangkat</span><button class="btn warn" data-act="pKirim">${ic('send')}Kirim Laporan Sesi</button></div>`}</div>`;
 };
 ACT.pTutup = () => { S.ab = null; S.ui.editing = false; go('pjadwal'); };
 ACT.pKirim = () => { if (S.ab && laporTerkunci(S.ab.sid, S.ab.no)) return toast('Laporan baru dapat dikirim mulai sesi dimulai.', 'bad'); abSubmit(() => go('priwayat')); };

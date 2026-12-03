@@ -235,3 +235,11 @@ body.cbt-guru .card{padding:28px}
 body.cbt-guru table{font-size:15.5px} body.cbt-guru th,body.cbt-guru td{padding:12px 16px}
 body.cbt-guru .inp{font-size:16px}
 @media (max-width:760px){body.cbt-guru .content{padding-left:14px;padding-right:14px}body.cbt-guru .card{padding:18px}}
+.ljk-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.ljk-c{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:1px;font:inherit;cursor:pointer}
+.ljk-c small{font-size:9px;color:var(--muted);line-height:1} .ljk-c b{font-size:13px;line-height:1.2}
+.ljk-c.ok{background:var(--chip-h);border-color:var(--h)} .ljk-c.bad{background:#FDE3E1;border-color:var(--red)} .ljk-c.part{background:#FFF1CC;border-color:var(--yellow)} .ljk-c.kos{border-style:dashed;color:var(--muted)}
+.ljk-c.dbl,.ljk-c.rg{box-shadow:0 0 0 2px var(--orange)}
+.ljk-top{display:flex;gap:12px;align-items:flex-start} .ljk-th{width:84px;border-radius:8px;border:1px solid var(--line)} .ljk-meta{flex:1;display:grid;gap:6px;min-width:0}
+.ljk-sh.saved{border-color:var(--h)} .ljk-sh.err{border-color:var(--red)}
+@media (max-width:520px){.ljk-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}

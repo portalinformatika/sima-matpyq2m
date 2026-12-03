@@ -166,24 +166,25 @@ const temaNow = () => document.documentElement.getAttribute('data-theme');
 const NAV = {
   dash: { id: 'dash', t: 'Dashboard', i: 'grid' },
   master: { g: 'master', t: 'Data Master', i: 'db', s: [['periode', 'Periode Asesmen'], ['peserta', 'Peserta'], ['kelas', 'Kode Kelas'], ['ruang', 'Ruang Tes'], ['pengguna', 'Akun & PIN']] },
-  adm: { g: 'adm', t: 'Administrasi Tes', i: 'print', s: [['pembagian', 'Pembagian Peserta'], ['kursi', 'Kursi & Denah'], ['cetak', 'Cetak Dokumen']] },
+  adm: { g: 'adm', t: 'Administrasi Tes', i: 'print', s: [['pembagian', 'Pembagian Peserta'], ['kursi', 'Kursi & Denah'], ['cetak', 'Cetak Dokumen'], ['ljk', 'Koreksi LJK']] },
+  ljkw: { id: 'ljk', t: 'Koreksi LJK', i: 'check' },
   jadwal: { g: 'jadwal', t: 'Jadwal Tes', i: 'cal', s: [['jadwal', 'Sesi & Mapel'], ['pawas', 'Pengawas Ruang']] },
   awas: { g: 'awas', t: 'Pengawasan', i: 'clip', s: [['laporan', 'Laporan Sesi'], ['rekap', 'Rekap & Grafik'], ['susulan', 'Rekap Susulan']] },
   cbt: { g: 'cbt', t: 'CBT', i: 'list', s: [['cbtpaket', 'Paket Ujian'], ['cbtsoal', 'Bank Soal'], ['cbtnilai', 'Nilai & Laporan'], ['cbtpantau', 'Pantau & Reset']] },
   tugas: { g: 'tugas', t: 'Tugas Mengawasi', i: 'clip', s: [['pjadwal', 'Jadwal Tugas Saya'], ['plapor', 'Kirim Laporan'], ['priwayat', 'Riwayat Laporan']] },
   cbtk: { id: 'cbtnilai', t: 'Nilai CBT', i: 'list' }
 };
-const NAV_PERAN = { 'Admin': ['dash', 'master', 'adm', 'jadwal', 'awas', 'cbt'], 'Waka Kurikulum': ['dash', 'jadwal', 'awas', 'cbt'], 'Kepala Sekolah': ['dash', 'awas', 'cbtk'] };
+const NAV_PERAN = { 'Admin': ['dash', 'master', 'adm', 'jadwal', 'awas', 'cbt'], 'Waka Kurikulum': ['dash', 'ljkw', 'jadwal', 'awas', 'cbt'], 'Kepala Sekolah': ['dash', 'awas', 'cbtk'] };
 const VIEW_PERAN = {
-  'Admin': ['dash', 'periode', 'peserta', 'kelas', 'ruang', 'pengguna', 'pembagian', 'kursi', 'cetak', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pengaturan'],
-  'Waka Kurikulum': ['dash', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun', 'pjadwal', 'plapor', 'priwayat'],
+  'Admin': ['dash', 'periode', 'peserta', 'kelas', 'ruang', 'pengguna', 'pembagian', 'kursi', 'cetak', 'ljk', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pengaturan'],
+  'Waka Kurikulum': ['dash', 'ljk', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun', 'pjadwal', 'plapor', 'priwayat'],
   'Kepala Sekolah': ['dash', 'laporan', 'rekap', 'susulan', 'cbtnilai', 'pakun'],
-  'Pengawas': ['pjadwal', 'plapor', 'priwayat', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun']
+  'Pengawas': ['pjadwal', 'plapor', 'priwayat', 'ljk', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun']
 };
-const JUDUL = { cbtpaket: 'CBT · Paket Ujian', cbtsoal: 'CBT · Bank Soal', cbtnilai: 'CBT · Nilai & Laporan', cbtpantau: 'CBT · Pantau & Reset', dash: 'Dashboard', periode: 'Periode Asesmen', peserta: 'Data Peserta', kelas: 'Kode Kelas', ruang: 'Ruang Tes', pengguna: 'Akun & PIN', pembagian: 'Pembagian Peserta', kursi: 'Kursi & Denah', cetak: 'Cetak Dokumen', jadwal: 'Sesi & Mapel', pawas: 'Pengawas Ruang', laporan: 'Laporan Sesi', rekap: 'Rekap & Grafik', susulan: 'Rekap Susulan', pengaturan: 'Pengaturan', pjadwal: 'Jadwal Saya', plapor: 'Lapor Kehadiran', priwayat: 'Riwayat Laporan', pakun: 'Akun' };
+const JUDUL = { ljk: 'Koreksi LJK', cbtpaket: 'CBT · Paket Ujian', cbtsoal: 'CBT · Bank Soal', cbtnilai: 'CBT · Nilai & Laporan', cbtpantau: 'CBT · Pantau & Reset', dash: 'Dashboard', periode: 'Periode Asesmen', peserta: 'Data Peserta', kelas: 'Kode Kelas', ruang: 'Ruang Tes', pengguna: 'Akun & PIN', pembagian: 'Pembagian Peserta', kursi: 'Kursi & Denah', cetak: 'Cetak Dokumen', jadwal: 'Sesi & Mapel', pawas: 'Pengawas Ruang', laporan: 'Laporan Sesi', rekap: 'Rekap & Grafik', susulan: 'Rekap Susulan', pengaturan: 'Pengaturan', pjadwal: 'Jadwal Saya', plapor: 'Lapor Kehadiran', priwayat: 'Riwayat Laporan', pakun: 'Akun' };
 const NAV_PGW = [['pjadwal', 'Jadwal', 'cal'], ['plapor', 'Lapor', 'clip'], ['priwayat', 'Riwayat', 'list'], ['cbtpaket', 'CBT', 'edit'], ['pakun', 'Akun', 'user']];
 function buildNav() {
-  if (isPgw()) { $('#bnav').innerHTML = NAV_PGW.map(n => `<button data-act="go" data-v="${n[0]}" data-nav="${n[0]}">${ic(n[2])}<span>${n[1]}</span></button>`).join(''); return; }
+  if (isPgw()) { const nv = NAV_PGW.slice(); if (S.me.mapel_ljk && S.me.mapel_ljk.length) nv.splice(4, 0, ['ljk', 'Koreksi', 'check']); $('#bnav').innerHTML = nv.map(n => `<button data-act="go" data-v="${n[0]}" data-nav="${n[0]}">${ic(n[2])}<span>${n[1]}</span></button>`).join(''); return; }
   const open = S.ui.navOpen || (S.ui.navOpen = {}), kepsek = S.me.peran === 'Kepala Sekolah';
   $('#nav').innerHTML = `<div class="nav-h">MENU</div>` + ((NAV_PERAN[S.me.peran] || ['dash']).concat(wakaPgw() ? ['tugas'] : [])).map(k => NAV[k]).map(n => n.id
     ? `<button class="nav" data-act="go" data-v="${n.id}" data-nav="${n.id}">${ic(n.i)}<span>${n.t}</span></button>`
@@ -1179,10 +1180,13 @@ ACT.lapKor = el => {
 };
 ACT.lapBatal = el => {
   const sid = el.dataset.s, no = el.dataset.r, s = IX.sm[sid] || {};
-  confirmBox('Batalkan kirim laporan?', `Laporan ruang <b>${esc(no)}</b> · ${esc(s.label || '')} akan dibuka lagi. Data kehadiran yang sudah diisi tetap ada dan bisa diperbaiki, lalu <b>dikirim ulang</b>. Selama belum dikirim ulang, ruang ini tercatat <b>belum lapor</b>.`, 'Batalkan Kirim', () => {
+  confirmBox('Batalkan kirim laporan?', `Laporan ruang <b>${esc(no)}</b> · ${esc(s.label || '')} akan dibuka lagi. Data kehadiran yang sudah diisi tetap ada dan bisa diperbaiki, lalu <b>dikirim ulang</b>. Selama belum dikirim ulang, ruang ini tercatat <b>belum lapor</b>.`, 'Batalkan Kirim', async () => {
+    // Menunggu konfirmasi server dulu (tanpa ubah tampilan lebih dulu) agar tidak muncul "berhasil" lalu "gagal".
+    toast('Membatalkan kirim…');
+    const r = await rpc('laporan.batal', { id_periode: D.id_periode, id_sesi: sid, no_ruang: no });
+    if (!r.ok) { if (r.auth) return; return toast(/tidak dikenal/i.test(r.message || '') ? 'Server belum memakai versi terbaru, jadi fitur ini belum bisa. Minta Admin memasang backend terbaru (Apps Script → Deploy → Kelola deployment → Versi baru).' : (r.message || 'Gagal membatalkan. Coba lagi.'), 'bad', 9000); }
     D.laporan = D.laporan.filter(l => l.id_sesi + '|' + l.no_ruang !== sid + '|' + no); const pgw = !bolehKelola(); S.ab = null; S.ui.editing = false; closeModal(); buildIndex();
-    enqueue('laporan.batal', { id_periode: D.id_periode, id_sesi: sid, no_ruang: no }, { persist: true, label: 'Batal kirim laporan', ok: () => fetchBoot(true) });
-    toast('Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.', 'ok'); if (pgw) { abOpen(sid, no, false); go('plapor'); } else render('laporan');
+    fetchBoot(true); toast('Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.', 'ok'); if (pgw) { abOpen(sid, no, false); go('plapor'); } else render('laporan');
   }, true);
 };
 ACT.abBatal = () => { S.ab = null; S.ui.editing = false; closeModal(); };
@@ -1364,7 +1368,7 @@ function kkKartu(doc, c, pos) {
 /* ============ PENGGUNA ============ */
 VIEWS.pengguna = () => `<div class="card"><div class="card-h"><h3>Akun & PIN</h3><button class="btn ghost sm" data-act="usTpl">${ic('down')}Template Excel</button><button class="btn ghost sm" data-act="usFile">${ic('up')}Impor Akun</button><button class="btn" data-act="usEdit">${ic('plus')}Akun Baru</button></div><input type="file" id="fa" accept=".xlsx,.xls,.csv" hidden>
   <div class="note ok" style="margin-bottom:12px">${ic('lock')}<span><b>PIN awal = username.</b> Setiap akun baru wajib mengganti PIN saat login pertama. <b>Reset PIN</b> mengembalikan PIN ke username (dan mewajibkan ganti lagi).</span></div>
-  <div class="tw"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th></th></tr></thead><tbody>${(D.pengguna || []).map(u => `<tr><td>${esc(u.nama)}</td><td>${esc(u.username)}</td><td>${esc(u.peran)}${u.peran === 'Waka Kurikulum' && u.juga_pengawas === 'Y' ? ' ' + pill('I', '+ Pengawas') : ''}</td><td>${u.aktif === 'Y' ? pill('H', 'Aktif') : pill('mute', 'Nonaktif')}${u.wajib_ganti === 'Y' ? ' ' + pill('I', 'belum ganti PIN') : ''}</td><td style="text-align:right"><button class="btn ghost sm" data-act="usEdit" data-id="${esc(u.id_user)}">${ic('edit')}Ubah</button> <button class="btn ghost sm" data-act="usPin" data-id="${esc(u.id_user)}">${ic('lock')}Reset PIN</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  <div class="tw"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th></th></tr></thead><tbody>${(D.pengguna || []).map(u => `<tr><td>${esc(u.nama)}</td><td>${esc(u.username)}</td><td>${esc(u.peran)}${u.peran === 'Waka Kurikulum' && u.juga_pengawas === 'Y' ? ' ' + pill('I', '+ Pengawas') : ''}${u.peran === 'Pengawas' && u.mapel ? ' ' + pill('H', 'LJK: ' + esc(String(u.mapel).split(';').join(', '))) : ''}</td><td>${u.aktif === 'Y' ? pill('H', 'Aktif') : pill('mute', 'Nonaktif')}${u.wajib_ganti === 'Y' ? ' ' + pill('I', 'belum ganti PIN') : ''}</td><td style="text-align:right"><button class="btn ghost sm" data-act="usEdit" data-id="${esc(u.id_user)}">${ic('edit')}Ubah</button> <button class="btn ghost sm" data-act="usPin" data-id="${esc(u.id_user)}">${ic('lock')}Reset PIN</button></td></tr>`).join('')}</tbody></table></div></div>`;
 AFTER.pengguna = () => { const f = $('#fa'); if (f) f.onchange = e => { if (e.target.files[0]) bacaAkun(e.target.files[0]); e.target.value = ''; }; };
 function pinInfo(nama, username) {
   modal({ title: 'PIN direset', sticky: true, body: `<div class="note ok">${ic('check')}<span>PIN <b>${esc(nama)}</b> dikembalikan ke PIN awal: <span class="kbd">${esc(username)}</span> (sama dengan username). Pengguna akan diminta menggantinya saat masuk.</span></div>`, foot: `<button class="btn" data-act="closeModal">Selesai</button>` });
@@ -1374,9 +1378,10 @@ ACT.usEdit = el => {
   modal({ title: u.id_user ? 'Ubah akun' : 'Akun baru', body: `<label class="field"><span>Nama</span><input class="inp" id="uN" value="${esc(u.nama || '')}"></label><label class="field"><span>Username</span><input class="inp" id="uU" value="${esc(u.username || '')}" autocapitalize="none"></label>
   <div class="row"><label class="field"><span>Peran</span><select class="inp" id="uP">${PERAN_LIST.map(p => `<option ${u.peran === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label><label class="field"><span>Status</span><select class="inp" id="uA"><option value="Y">Aktif</option><option value="N" ${u.aktif === 'N' ? 'selected' : ''}>Nonaktif</option></select></label></div>
   <label class="tick" id="uJW" style="display:${u.peran === 'Waka Kurikulum' ? 'flex' : 'none'};gap:8px;align-items:center;margin:4px 0 10px"><input type="checkbox" id="uJ" ${u.juga_pengawas === 'Y' ? 'checked' : ''}><span><b>Juga mengawasi ruang</b> — akun ini masuk daftar pengawas (dijadwalkan di Pengawas Ruang) dan mendapat menu <i>Tugas Mengawasi</i> untuk kirim laporan.</span></label>
-  <p class="help"><b>Admin</b>: semua menu · <b>Kepala Sekolah</b>: dashboard &amp; seluruh laporan (hanya lihat) · <b>Waka Kurikulum</b>: laporan + Jadwal Tes (termasuk Pengawas Ruang) + Pengawasan · <b>Pengawas</b>: jadwal &amp; lapor kehadiran.</p>${u.id_user ? '' : '<p class="help"><b>PIN awal = username</b> (wajib diganti saat login pertama).</p>'}<div id="uErr" class="err"></div>`, foot: `<button class="btn ghost" data-act="closeModal">Batal</button><button class="btn" id="uOk">Simpan</button>` });
-  $('#uP').onchange = () => { $('#uJW').style.display = $('#uP').value === 'Waka Kurikulum' ? 'flex' : 'none'; };
-  $('#uOk').onclick = async () => { $('#uOk').disabled = true; const r = await rpc('pengguna.simpan', { juga_pengawas: $('#uP').value === 'Waka Kurikulum' && $('#uJ').checked ? 'Y' : '', id_user: u.id_user, nama: $('#uN').value, username: $('#uU').value, peran: $('#uP').value, aktif: $('#uA').value }); if (!r.ok) { $('#uErr').textContent = r.message; $('#uOk').disabled = false; return; } D.pengguna = r.data.pengguna; closeModal(); render('pengguna'); toast(r.data.pinAwal ? `Akun dibuat. PIN awal = ${r.data.pinAwal}` : 'Akun disimpan', 'ok', 4500); };
+  <div id="uMW" style="display:${u.peran === 'Pengawas' ? 'block' : 'none'};margin:4px 0 10px"><span class="help" style="display:block;margin-bottom:6px"><b>Mapel yang dikoreksi lewat Koreksi LJK</b> (guru mapel) — hanya mapel yang dicentang yang bisa diisi kunci, dipindai, dan dinilai oleh akun ini.</span><div class="row" style="gap:6px 14px;flex-wrap:wrap">${(() => { const pil = String(u.mapel || '').split(';').filter(Boolean); return [...new Set(semuaMapelTok().concat(pil))].sort().map(m => `<label class="tick" style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="uMp" value="${esc(m)}" ${pil.indexOf(m) >= 0 ? 'checked' : ''}>${esc(m)}</label>`).join('') || '<span class="help">Belum ada mapel di Jadwal Tes.</span>'; })()}</div></div>
+  <p class="help"><b>Admin</b>: semua menu · <b>Kepala Sekolah</b>: dashboard &amp; seluruh laporan (hanya lihat) · <b>Waka Kurikulum</b>: laporan + Jadwal Tes (termasuk Pengawas Ruang) + Pengawasan · <b>Pengawas</b> (guru mapel): jadwal, lapor kehadiran, dan Koreksi LJK untuk mapel yang ditugaskan.</p>${u.id_user ? '' : '<p class="help"><b>PIN awal = username</b> (wajib diganti saat login pertama).</p>'}<div id="uErr" class="err"></div>`, foot: `<button class="btn ghost" data-act="closeModal">Batal</button><button class="btn" id="uOk">Simpan</button>` });
+  $('#uP').onchange = () => { $('#uJW').style.display = $('#uP').value === 'Waka Kurikulum' ? 'flex' : 'none'; $('#uMW').style.display = $('#uP').value === 'Pengawas' ? 'block' : 'none'; };
+  $('#uOk').onclick = async () => { $('#uOk').disabled = true; const r = await rpc('pengguna.simpan', { mapel: [...document.querySelectorAll('.uMp:checked')].map(x => x.value), juga_pengawas: $('#uP').value === 'Waka Kurikulum' && $('#uJ').checked ? 'Y' : '', id_user: u.id_user, nama: $('#uN').value, username: $('#uU').value, peran: $('#uP').value, aktif: $('#uA').value }); if (!r.ok) { $('#uErr').textContent = r.message; $('#uOk').disabled = false; return; } D.pengguna = r.data.pengguna; closeModal(); render('pengguna'); toast(r.data.pinAwal ? `Akun dibuat. PIN awal = ${r.data.pinAwal}` : 'Akun disimpan', 'ok', 4500); };
 };
 ACT.usPin = el => confirmBox('Reset PIN?', 'PIN dikembalikan ke username dan pengguna akan keluar dari semua perangkat.', 'Reset PIN', async () => { const u = D.pengguna.find(x => x.id_user === el.dataset.id), r = await rpc('pengguna.resetPin', { id_user: el.dataset.id }); if (!r.ok) return toast(r.message, 'bad'); D.pengguna = r.data.pengguna; render('pengguna'); pinInfo(u.nama, r.data.pin); });
 ACT.usTpl = async () => {
@@ -2258,4 +2263,353 @@ window.addEventListener('beforeunload', e => { if (R && !R.akhir) { e.preventDef
 ['contextmenu', 'copy', 'cut', 'paste'].forEach(ev => document.addEventListener(ev, e => { if (R && !R.akhir) e.preventDefault(); }));
 
 start();
+
+/* =====================================================================
+   KOREKSI LJK — pemindai foto lembar jawab (JS murni, tanpa pustaka berat)
+   Alur: foto → abu-abu → normalisasi latar → kotak penanda hitam → cocokkan dengan
+   templat (RANSAC kemiripan) → homografi → ukur kegelapan tiap bulatan → tafsir jawaban.
+   ===================================================================== */
+const LJK_TPL = {"w":19,"sq":[[793.5,1155.5],[568.5,1155.5],[344.0,1155.5],[91.5,1155.5],[793.5,1015.5],[568.5,1015.5],[344.0,1015.5],[91.5,1015.5],[793.5,874.5],[568.5,874.5],[344.0,874.5],[91.5,874.5],[793.5,734.5],[568.5,734.5],[344.0,734.5],[91.5,734.5],[793.5,594.0],[568.5,594.0],[344.0,594.0],[91.5,594.0],[793.5,453.5],[568.5,453.5],[344.0,453.5],[91.5,453.5]],"tes":[[[161.5,566.0],[161.5,594.0],[161.5,622.0],[161.5,650.0],[161.5,678.5],[161.5,706.5],[161.5,734.5],[161.5,762.5],[161.5,790.5],[161.5,818.5]],[[189.5,566.0],[189.5,594.0],[189.5,622.0],[189.5,650.5],[189.5,678.5],[189.5,706.5],[189.5,734.5],[189.5,762.5],[189.5,790.5],[189.5,818.5]],[[217.5,566.0],[217.5,594.0],[217.5,622.0],[217.5,650.5],[217.5,678.5],[217.5,706.5],[217.5,734.5],[217.5,762.5],[217.5,790.5],[217.5,818.5]],[[246.0,566.0],[245.5,594.0],[246.0,622.0],[246.0,650.5],[246.0,678.5],[245.5,706.5],[246.0,734.5],[246.0,762.5],[246.0,790.5],[245.5,818.5]],[[274.0,566.0],[274.0,594.0],[274.0,622.0],[274.0,650.0],[274.0,678.5],[274.0,706.5],[274.0,734.5],[274.0,762.5],[274.0,790.5],[274.0,818.5]],[[302.0,566.0],[302.0,594.0],[302.0,622.0],[302.0,650.5],[302.0,678.5],[302.0,706.5],[302.0,734.5],[302.0,762.5],[302.0,790.5],[302.0,818.5]]],"pg":[[[161.5,1015.5],[189.5,1015.5],[217.5,1015.5],[246.0,1015.5],[274.0,1015.5]],[[161.5,1043.5],[189.5,1043.5],[217.5,1043.5],[245.5,1043.5],[274.0,1043.5]],[[161.5,1071.5],[189.5,1071.5],[217.5,1071.5],[246.0,1071.5],[274.0,1071.5]],[[161.5,1099.5],[189.5,1099.5],[217.5,1099.5],[246.0,1099.5],[274.0,1099.5]],[[161.5,1127.5],[189.5,1127.5],[217.5,1127.5],[246.0,1127.5],[274.0,1127.5]],[[414.0,510.0],[442.5,510.0],[470.5,510.0],[498.5,510.0],[526.5,510.0]],[[414.0,538.0],[442.5,538.0],[470.5,538.0],[498.5,538.0],[526.5,538.0]],[[414.5,566.0],[442.5,566.0],[470.5,566.0],[498.5,566.0],[526.5,566.0]],[[414.0,594.0],[442.5,594.0],[470.5,594.0],[498.5,594.0],[526.5,594.0]],[[414.0,622.0],[442.5,622.0],[470.5,622.0],[498.5,622.0],[526.5,622.0]],[[414.5,678.5],[442.5,678.5],[470.5,678.5],[498.5,678.5],[526.5,678.5]],[[414.0,706.5],[442.5,706.5],[470.5,706.5],[498.5,706.5],[526.5,706.5]],[[414.0,734.5],[442.5,734.5],[470.5,734.5],[498.5,734.5],[526.5,734.5]],[[414.0,762.5],[442.5,762.5],[470.5,762.5],[498.5,762.5],[526.5,762.5]],[[414.0,790.5],[442.5,790.5],[470.5,790.5],[498.5,790.5],[526.5,790.5]],[[414.0,846.5],[442.5,846.5],[470.5,846.5],[498.5,846.5],[526.5,846.5]],[[414.0,875.0],[442.5,875.0],[470.5,875.0],[498.5,875.0],[526.5,875.0]],[[414.5,903.0],[442.5,903.0],[470.5,903.0],[498.5,903.0],[526.5,903.0]],[[414.0,931.0],[442.5,931.0],[470.5,931.0],[498.5,931.0],[526.5,931.0]],[[414.0,959.0],[442.5,959.0],[470.5,959.0],[498.5,959.0],[526.5,959.0]],[[414.5,1015.5],[442.5,1015.5],[470.5,1015.5],[498.5,1015.5],[526.5,1015.5]],[[414.0,1043.5],[442.5,1043.5],[470.5,1043.5],[498.5,1043.5],[526.5,1043.5]],[[414.0,1071.5],[442.5,1071.5],[470.5,1071.5],[498.5,1071.5],[526.5,1071.5]],[[414.0,1099.5],[442.5,1099.5],[470.5,1099.5],[498.5,1099.5],[526.5,1099.5]],[[414.0,1127.5],[442.5,1127.5],[470.5,1127.5],[498.5,1127.5],[526.5,1127.5]],[[638.5,510.0],[667.0,510.0],[695.0,510.0],[723.0,510.0],[751.0,510.0]],[[639.0,538.0],[667.0,538.0],[695.0,538.0],[723.0,538.0],[751.0,538.0]],[[638.5,566.0],[667.0,566.0],[695.0,566.0],[723.0,566.0],[751.0,566.0]],[[638.5,594.0],[667.0,594.0],[695.0,594.0],[723.0,594.0],[751.0,594.0]],[[638.5,622.0],[667.0,622.0],[695.0,622.0],[723.0,622.0],[751.0,622.0]]],"pgk":[[[639.0,762.5],[667.0,762.5],[695.0,762.5],[723.0,762.5],[751.0,762.5]],[[639.0,790.5],[667.0,790.5],[695.0,790.5],[723.0,790.5],[751.0,790.5]],[[638.5,818.5],[667.0,818.5],[695.0,818.5],[723.0,818.5],[751.0,818.5]],[[638.5,846.5],[667.0,846.5],[695.0,846.5],[723.0,846.5],[751.0,846.5]],[[639.0,875.0],[667.0,875.0],[695.0,875.0],[723.0,875.0],[751.0,875.0]]],"st":[[[667.0,1015.5],[723.0,1015.5]],[[667.0,1043.5],[723.0,1043.5]],[[667.0,1071.5],[723.0,1071.5]],[[667.0,1099.5],[723.0,1099.5]],[[667.0,1127.5],[723.0,1127.5]]]};
+const LJK_THR = 0.30, LJK_RAGU = 0.15, LJK_MAXW = 1500, LJK_N = 40, LJK_BOBOT = 50;
+
+function ljkGray(rgba, w, h) { const g = new Uint8Array(w * h); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8; return g; }
+
+/** Normalisasi pencahayaan: bagi dengan latar (maks per blok → filter maks → haluskan), lalu skala agar kertas ≈ 255. */
+function ljkNorm(g, w, h) {
+  const B = 8, gw = Math.ceil(w / B), gh = Math.ceil(h / B); let mx = new Float32Array(gw * gh);
+  for (let y = 0; y < h; y++) { const gy = (y / B) | 0; for (let x = 0; x < w; x++) { const k = gy * gw + ((x / B) | 0), v = g[y * w + x]; if (v > mx[k]) mx[k] = v; } }
+  const filt = (src, r, avg) => {                 // filter separabel (maks atau rata-rata) jendela (2r+1)
+    const t = new Float32Array(gw * gh), o = new Float32Array(gw * gh);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let m = avg ? 0 : -1, c = 0; for (let d = -r; d <= r; d++) { const xx = Math.min(gw - 1, Math.max(0, x + d)), v = src[y * gw + xx]; if (avg) m += v; else if (v > m) m = v; c++; } t[y * gw + x] = avg ? m / c : m; }
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let m = avg ? 0 : -1, c = 0; for (let d = -r; d <= r; d++) { const yy = Math.min(gh - 1, Math.max(0, y + d)), v = t[yy * gw + x]; if (avg) m += v; else if (v > m) m = v; c++; } o[y * gw + x] = avg ? m / c : m; }
+    return o;
+  };
+  mx = filt(filt(mx, 4, false), 2, true);
+  const n = new Uint8Array(w * h), hist = new Uint32Array(256), tmp = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const fy = Math.min(gh - 1, Math.max(0, (y + .5) / B - .5)), y0 = fy | 0, y1 = Math.min(gh - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < w; x++) {
+      const fx = Math.min(gw - 1, Math.max(0, (x + .5) / B - .5)), x0 = fx | 0, x1 = Math.min(gw - 1, x0 + 1), tx = fx - x0;
+      const bg = (mx[y0 * gw + x0] * (1 - tx) + mx[y0 * gw + x1] * tx) * (1 - ty) + (mx[y1 * gw + x0] * (1 - tx) + mx[y1 * gw + x1] * tx) * ty;
+      const v = Math.min(255, g[y * w + x] / (bg + 1) * 255); tmp[y * w + x] = v; hist[v | 0]++;
+    }
+  }
+  let mode = 255, best = 0; for (let i = 100; i < 256; i++) { const s = hist[i - 1] + hist[i] + (hist[i + 1] || 0); if (s > best) { best = s; mode = i; } }
+  const sk = 255 / Math.max(180, mode); for (let i = 0; i < n.length; i++) n[i] = Math.min(255, tmp[i] * sk);
+  return n;
+}
+
+/** Cari kotak hitam penanda: komponen terhubung (gelap <150) berbentuk persegi padat. */
+function ljkKotak(n, w, h) {
+  const lab = new Uint8Array(w * h), out = [], st = new Int32Array(w * h);
+  for (let s0 = 0; s0 < w * h; s0++) {
+    if (lab[s0] || n[s0] >= 150) continue;
+    let sp = 0, area = 0, x0 = w, y0 = h, x1 = 0, y1 = 0; st[sp++] = s0; lab[s0] = 1;
+    while (sp) {
+      const p = st[--sp], x = p % w, y = (p / w) | 0; area++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && !lab[p - 1] && n[p - 1] < 150) { lab[p - 1] = 1; st[sp++] = p - 1; }
+      if (x < w - 1 && !lab[p + 1] && n[p + 1] < 150) { lab[p + 1] = 1; st[sp++] = p + 1; }
+      if (y > 0 && !lab[p - w] && n[p - w] < 150) { lab[p - w] = 1; st[sp++] = p - w; }
+      if (y < h - 1 && !lab[p + w] && n[p + w] < 150) { lab[p + w] = 1; st[sp++] = p + w; }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (bw >= 15 && bw <= 70 && bh >= 15 && bh <= 70 && bw / bh > .8 && bw / bh < 1.25 && area / (bw * bh) > .85) out.push([(x0 + x1) / 2, (y0 + y1) / 2, (bw + bh) / 2]);
+  }
+  return out;
+}
+
+/** Cocokkan kotak foto ↔ kotak templat: RANSAC kemiripan (skala dibatasi oleh ukuran kotak). */
+function ljkDaftar(PS, TS, T) {
+  let best = null;
+  for (let i = 0; i < PS.length; i++) for (let j = 0; j < PS.length; j++) {
+    if (i === j) continue;
+    const dpx = PS[j][0] - PS[i][0], dpy = PS[j][1] - PS[i][1], dpl = Math.hypot(dpx, dpy), si = (PS[i][2] + PS[j][2]) / 2 / T, ap = Math.atan2(dpy, dpx);
+    for (let a = 0; a < TS.length; a++) for (let b = 0; b < TS.length; b++) {
+      if (a === b) continue;
+      const dtx = TS[b][0] - TS[a][0], dty = TS[b][1] - TS[a][1], s = dpl / Math.hypot(dtx, dty);
+      if (s < si * .7 || s > si * 1.4 || s < .5 || s > 3.2) continue;
+      let ang = ap - Math.atan2(dty, dtx); while (ang > Math.PI) ang -= 2 * Math.PI; while (ang < -Math.PI) ang += 2 * Math.PI;
+      if (Math.abs(ang) > .5) continue;
+      const c = Math.cos(ang) * s, sn = Math.sin(ang) * s, tx = PS[i][0] - (c * TS[a][0] - sn * TS[a][1]), ty = PS[i][1] - (sn * TS[a][0] + c * TS[a][1]), tol = s * 10;
+      let inl = 0, res = 0;
+      for (let k = 0; k < TS.length; k++) {
+        const px = c * TS[k][0] - sn * TS[k][1] + tx, py = sn * TS[k][0] + c * TS[k][1] + ty; let d2 = 1e9;
+        for (let m = 0; m < PS.length; m++) { const dx = PS[m][0] - px, dy = PS[m][1] - py, d = dx * dx + dy * dy; if (d < d2) d2 = d; }
+        if (d2 < tol * tol) { inl++; res += d2; }
+      }
+      if (!best || inl > best.inl || (inl === best.inl && res < best.res)) best = { inl, res, c, sn, tx, ty, s };
+    }
+  }
+  return best;
+}
+
+/** Homografi (DLT ternormalisasi, kuadrat terkecil) dari pasangan titik templat→foto. */
+function ljkHomografi(A, B) {
+  const norm = P => { let cx = 0, cy = 0; P.forEach(p => { cx += p[0]; cy += p[1]; }); cx /= P.length; cy /= P.length; let d = 0; P.forEach(p => d += Math.hypot(p[0] - cx, p[1] - cy)); d /= P.length; const s = Math.SQRT2 / (d || 1); return { cx, cy, s }; };
+  const na = norm(A), nb = norm(B), M = Array.from({ length: 8 }, () => new Float64Array(9));
+  for (let k = 0; k < A.length; k++) {
+    const x = (A[k][0] - na.cx) * na.s, y = (A[k][1] - na.cy) * na.s, u = (B[k][0] - nb.cx) * nb.s, v = (B[k][1] - nb.cy) * nb.s;
+    const r1 = [x, y, 1, 0, 0, 0, -u * x, -u * y, u], r2 = [0, 0, 0, x, y, 1, -v * x, -v * y, v];
+    for (const r of [r1, r2]) for (let i = 0; i < 8; i++) { for (let j = 0; j < 8; j++) M[i][j] += r[i] * r[j]; M[i][8] += r[i] * r[8]; }
+  }
+  for (let i = 0; i < 8; i++) {                       // eliminasi Gauss + pivot sebagian
+    let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
+    if (Math.abs(M[p][i]) < 1e-12) return null; [M[i], M[p]] = [M[p], M[i]];
+    for (let r = 0; r < 8; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c < 9; c++) M[r][c] -= f * M[i][c]; }
+  }
+  const h = [0, 1, 2, 3, 4, 5, 6, 7].map(i => M[i][8] / M[i][i]).concat([1]);
+  // denormalisasi: H = Tb^-1 · Hn · Ta
+  const Ta = [na.s, 0, -na.s * na.cx, 0, na.s, -na.s * na.cy, 0, 0, 1], Tbi = [1 / nb.s, 0, nb.cx, 0, 1 / nb.s, nb.cy, 0, 0, 1];
+  const mul = (P, Q) => { const o = new Array(9).fill(0); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) o[i * 3 + j] += P[i * 3 + k] * Q[k * 3 + j]; return o; };
+  const H = mul(Tbi, mul(h, Ta)); return H.map(v => v / H[8]);
+}
+const ljkProy = (H, x, y) => { const z = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / z, (H[3] * x + H[4] * y + H[5]) / z]; };
+
+/** Pindai satu gambar abu-abu ternormalisasi. Mengembalikan {ok, pesan?, tes, jwb, ragu, val, titik, skala, kotak}. */
+function ljkPindaiNorm(n, w, h) {
+  const PS = ljkKotak(n, w, h), TS = LJK_TPL.sq;
+  if (PS.length < 8) return { ok: false, pesan: 'Penanda hitam di tepi lembar kurang terlihat. Foto seluruh lembar, tegak lurus, cahaya merata.' };
+  const b = ljkDaftar(PS, TS, LJK_TPL.w); if (!b || b.inl < 10) return { ok: false, pesan: 'Lembar tidak dikenali (hanya ' + (b ? b.inl : 0) + ' penanda cocok). Pastikan seluruh 4 sisi lembar masuk foto.' };
+  const proj0 = k => [b.c * TS[k][0] - b.sn * TS[k][1] + b.tx, b.sn * TS[k][0] + b.c * TS[k][1] + b.ty];
+  let pairs = [];
+  for (let k = 0; k < TS.length; k++) { const p = proj0(k); let bi = -1, bd = 1e9; PS.forEach((q, m) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; bi = m; } }); if (bd < b.s * 10) pairs.push([k, bi]); }
+  let H = ljkHomografi(pairs.map(p => TS[p[0]]), pairs.map(p => PS[p[1]])); if (!H) return { ok: false, pesan: 'Penanda sejajar — foto tidak bisa dipetakan.' };
+  for (const tolF of [6, 4]) {                          // dua putaran penyempurnaan
+    const np = []; for (let k = 0; k < TS.length; k++) { const p = ljkProy(H, TS[k][0], TS[k][1]); let bi = -1, bd = 1e9; PS.forEach((q, m) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; bi = m; } }); if (bd < b.s * tolF) np.push([k, bi]); }
+    if (np.length >= 8) { const H2 = ljkHomografi(np.map(p => TS[p[0]]), np.map(p => PS[p[1]])); if (H2) { H = H2; pairs = np; } }
+  }
+  if (pairs.length < 12) return { ok: false, pesan: 'Hanya ' + pairs.length + ' dari 24 penanda terbaca. Foto ulang dengan seluruh lembar terlihat.' };
+  const o = ljkProy(H, 600, 900), ox = ljkProy(H, 610, 900), oy = ljkProy(H, 600, 910), s = Math.sqrt(Math.abs((ox[0] - o[0]) * (oy[1] - o[1]) - (ox[1] - o[1]) * (oy[0] - o[0]))) / 10, rr = Math.max(4, Math.floor(5.5 * s));
+  const off = []; for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) if (dx * dx + dy * dy <= rr * rr) off.push(dx, dy);
+  const ukur = pt => { const p = ljkProy(H, pt[0], pt[1]), cx = Math.round(p[0]), cy = Math.round(p[1]); let sum = 0, c = 0; for (let i = 0; i < off.length; i += 2) { const x = cx + off[i], y = cy + off[i + 1]; if (x >= 0 && y >= 0 && x < w && y < h) { sum += n[y * w + x]; c++; } } return { v: c ? 1 - sum / c / 255 : 0, x: p[0], y: p[1] }; };
+  const T = LJK_TPL, R = { tes: T.tes.map(c => c.map(ukur)), pg: T.pg.map(c => c.map(ukur)), pgk: T.pgk.map(c => c.map(ukur)), st: T.st.map(c => c.map(ukur)) };
+  const hs = ljkTafsir(R); return Object.assign({ ok: true, skala: s, kotak: pairs.length, R }, hs);
+}
+
+/** Tafsirkan ukuran kegelapan → nomor tes + 40 jawaban (+ daftar yang perlu dicek). */
+function ljkTafsir(R, thr) {
+  thr = thr || LJK_THR; const jwb = new Array(LJK_N).fill(''), cek = {}, hv = c => c.v >= thr, hr = c => c.v >= LJK_RAGU && c.v < thr;
+  const grp = (cells, huruf) => huruf.filter((_, i) => hv(cells[i])).join('');
+  R.pg.forEach((c, i) => { const no = i + 1; jwb[i] = grp(c, ['A', 'B', 'C', 'D', 'E']); if (jwb[i].length > 1) cek[no] = 'ganda'; else if (c.some(hr)) cek[no] = cek[no] || 'ragu'; });
+  R.pgk.forEach((c, i) => { jwb[30 + i] = grp(c, ['A', 'B', 'C', 'D', 'E']); if (c.some(hr)) cek[31 + i] = 'ragu'; });
+  R.st.forEach((c, i) => { const s = ['S', 'TS'].filter((_, k) => hv(c[k])); jwb[35 + i] = s.length > 1 ? 'S+TS' : s.join(''); if (s.length > 1) cek[36 + i] = 'ganda'; else if (c.some(hr)) cek[36 + i] = 'ragu'; });
+  let tes = ''; R.tes.forEach(col => { const d = col.map((c, k) => hv(c) ? k : -1).filter(k => k >= 0); tes += d.length === 1 ? String(d[0]) : d.length ? '?' : '_'; });
+  return { tes, jwb, cek };
+}
+
+/** Gambar → nomor tes & jawaban. Mengembalikan juga kanvas kerja (untuk pratinjau). */
+async function ljkPindaiFile(file) {
+  let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { bmp = await new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => no(new Error('Gambar tidak bisa dibuka.')); im.src = u; }); }
+  const W0 = bmp.width || bmp.naturalWidth, H0 = bmp.height || bmp.naturalHeight, f = Math.min(1, LJK_MAXW / Math.max(1, Math.min(W0, H0))), w = Math.round(W0 * f), h = Math.round(H0 * f);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, w, h);
+  if (bmp.close) bmp.close();
+  await new Promise(r => setTimeout(r, 0));
+  const rgba = cx.getImageData(0, 0, w, h).data, n = ljkNorm(ljkGray(rgba, w, h), w, h), r = ljkPindaiNorm(n, w, h);
+  r.thumb = ljkThumb(cv, r); return r;
+}
+/** Pratinjau kecil: foto + lingkaran hijau (terisi) pada bulatan terbaca. */
+function ljkThumb(cv, r) {
+  const W = 420, k = W / cv.width, c = document.createElement('canvas'); c.width = W; c.height = Math.round(cv.height * k); const x = c.getContext('2d'); x.drawImage(cv, 0, 0, c.width, c.height);
+  if (r.ok) { x.lineWidth = 1.5; [r.R.tes, r.R.pg, r.R.pgk, r.R.st].forEach(g => g.forEach(col => col.forEach(p => { if (p.v >= LJK_THR) { x.strokeStyle = '#0F8F7D'; x.beginPath(); x.arc(p.x * k, p.y * k, 5, 0, 7); x.stroke(); } }))); }
+  return c.toDataURL('image/jpeg', .6);
+}
+
+/* ---------- skor (cermin persis ljkSkor_ di server) ---------- */
+function ljkSkor(jwb, kunci) {
+  let pg = 0, pgk = 0, st = 0, maks = 0;
+  for (let i = 0; i < LJK_N; i++) {
+    const no = i + 1, j = jwb[i] || '', k = kunci[i] || '';
+    if (no <= 30) { maks += 1; if (j && j === k) pg++; }
+    else if (no <= 35) { maks += k.length; let b = 0, s = 0; j.split('').forEach(c => { if (k.indexOf(c) >= 0) b++; else s++; }); pgk += Math.max(0, b - s); }
+    else { maks += 1; if (j && j === k) st++; }
+  }
+  const skor = pg + pgk + st; return { pg, pgk, st, skor, maks, pilihan: maks ? Math.round(skor / maks * 10000) / 100 : 0 };
+}
+const ljkAkhir = (p, e) => (e === '' || e == null) ? '' : Math.round(((S.ljk && S.ljk.bobot || LJK_BOBOT) / 100 * Number(p) + (1 - (S.ljk && S.ljk.bobot || LJK_BOBOT) / 100) * Number(e)) * 100) / 100;
+
+/* ---------- parsing kunci (ketik / tempel dari Excel) ---------- */
+function ljkNilaiKunci(no, v) {
+  v = String(v == null ? '' : v).trim().toUpperCase();
+  if (no >= 36) { if (/^(S|SETUJU|B|BENAR)$/.test(v)) return 'S'; if (/^(TS|TIDAK|TIDAK SETUJU|SALAH)$/.test(v)) return 'TS'; return ''; }
+  const hs = [...new Set(v.replace(/[^A-E]/g, '').split(''))].sort().join('');
+  return no <= 30 ? (hs.length === 1 ? hs : '') : hs;
+}
+function ljkParseKunci(txt) {
+  const lines = String(txt || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean); let items = [];
+  if (lines.length === 1) items = lines[0].split(/[\t;]+/).map(s => s.trim()).filter(Boolean).map(v => ({ v })); if (lines.length === 1 && items.length < 5) items = lines[0].split(/\s*[,\s]\s*/).filter(Boolean).map(v => ({ v }));
+  else if (lines.length > 1) items = lines.map(l => { const m = /^(\d{1,2})\s*[.):,;\t\-\s]+\s*(.+)$/.exec(l); return m ? { no: +m[1], v: m[2] } : { v: l }; });
+  const arr = new Array(LJK_N).fill(null), err = [];
+  if (items.some(x => x.no)) items.forEach(x => { if (x.no >= 1 && x.no <= LJK_N) arr[x.no - 1] = x.v; });
+  else if (items.length === LJK_N) items.forEach((x, i) => arr[i] = x.v);
+  else err.push('Terbaca ' + items.length + ' isian, seharusnya ' + LJK_N + ' (atau tulis dengan nomor: "1 A").');
+  const out = arr.map((v, i) => v == null ? '' : ljkNilaiKunci(i + 1, v));
+  out.forEach((v, i) => { if (!v) err.push('No ' + (i + 1) + ': ' + (i < 30 ? 'satu huruf A–E' : i < 35 ? 'huruf A–E (boleh lebih dari satu)' : 'S atau TS') + ' belum valid'); });
+  return { kunci: out, err };
+}
+
+/* =====================================================================
+   TAMPILAN: Koreksi LJK  (tab: Kunci Jawaban · Pindai & Koreksi · Nilai)
+   ===================================================================== */
+const LJK_J = ['X', 'XI', 'XII'];
+const ljkBagian = no => no <= 30 ? 'PG' : no <= 35 ? 'PGK' : 'S/TS';
+function ljkState() { return S.ui.ljk = Object.assign({ tab: 'kunci', mapel: '', jenjang: 'XII', kelas: '', txt: '', parsed: null }, S.ui.ljk || {}); }
+function ljkInit() { if (!S.ljk) S.ljk = { sheets: [], kunci: [], nilai: [], roster: [], bobot: LJK_BOBOT, pid: null, loaded: false, busy: '' }; return S.ljk; }
+async function ljkMuat(paksa) {
+  const L = ljkInit(); if (!D || (L.pid === D.id_periode && L.loaded && !paksa) || L.memuat) return; L.memuat = true;
+  const r = await rpc('ljk.data', { id_periode: D.id_periode }); L.memuat = false;
+  if (r.ok) { L.kunci = r.data.kunci || []; L.nilai = r.data.nilai || []; L.bobot = r.data.bobot || LJK_BOBOT; L.roster = r.data.roster || []; L._rn = -1; L.pid = D.id_periode; L.loaded = true; }
+  else if (!r.auth) toast(r.message || 'Gagal memuat data LJK.', 'bad');
+  if (S.view === 'ljk') render('ljk');
+}
+const ljkMapelList = () => isPgw() ? (S.me.mapel_ljk || []).slice().sort() : [...new Set(semuaMapelTok().concat((S.ljk ? S.ljk.kunci : []).map(k => String(k.mapel).toUpperCase())))].sort();
+const ljkKunciRow = (mapel, jj) => ((S.ljk && S.ljk.kunci) || []).find(k => String(k.mapel).toUpperCase() === mapel && k.jenjang === jj);
+const ljkKunciArr = row => String(row.kunci || '').split('|');
+/** Daftar peserta bernomor tes (dari server — guru mapel tidak memuat seluruh data peserta di boot). */
+function ljkRoster() { const L = ljkInit(); if (!L._rm || L._rn !== L.roster.length) { L._rm = {}; L._ri = {}; L.roster.forEach(r => { L._rm[r.no_tes] = r; L._ri[r.id_peserta] = r; }); L._rn = L.roster.length; } return L; }
+const ljkByTes = () => ljkRoster()._rm;
+const ljkPsId = id => ljkRoster()._ri[id] || {};
+const ljkJenjangPs = ps => ps ? (ps.jenjang || jenjangKelas(ps.kode_kelas)) : '';
+
+VIEWS.ljk = () => {
+  const u = ljkState(), L = ljkInit(); const ml = ljkMapelList(); if (!u.mapel || ml.indexOf(u.mapel) < 0) u.mapel = ml[0] || '';
+  if (!L.loaded || L.pid !== D.id_periode) ljkMuat();
+  const tab = (t, n, i) => `<button class="btn ${u.tab === t ? '' : 'ghost'}" data-act="ljkTab" data-t="${t}" aria-pressed="${u.tab === t}">${ic(i)}${n}</button>`;
+  const sel = `<label class="field"><span>Mata pelajaran</span><select class="inp" data-ch="ljkMapel">${ml.map(m => `<option ${m === u.mapel ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>`;
+  if (!ml.length) return `<div class="card">${kosong('edit', isPgw() ? 'Belum ada mapel yang ditugaskan kepada akun Anda. Hubungi Admin (menu Akun &amp; PIN).' : 'Belum ada mata pelajaran. Isi dulu menu Jadwal Tes → Sesi & Mapel.')}</div>`;
+  return `<div class="card"><div class="card-h"><h3>Koreksi LJK</h3></div>
+    <p class="help" style="margin-bottom:10px">Foto lembar jawab (LJK Non-Eksak) → jawaban dibaca otomatis → dinilai dengan kunci. Nomor 1–30 PG, 31–35 PG komplek, 36–40 Setuju/Tidak. Essay dinilai manual lalu diisi di tab Nilai.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${tab('kunci', 'Kunci Jawaban', 'edit')}${tab('pindai', 'Pindai & Koreksi', 'print')}${tab('nilai', 'Nilai', 'list')}</div>
+    <div class="row" style="margin-top:12px">${sel}</div></div>
+    ${u.tab === 'kunci' ? ljkTabKunci(u) : u.tab === 'pindai' ? ljkTabPindai(u) : ljkTabNilai(u)}`;
+};
+ACT.ljkTab = el => { ljkState().tab = el.dataset.t; render('ljk'); };
+INP.ljkMapel = el => { ljkState().mapel = el.value; ljkState().parsed = null; ljkState().txt = ''; render('ljk'); };
+
+/* ----- Tab 1: Kunci ----- */
+function ljkGridKunci(arr, err) {
+  return `<div class="ljk-grid">${arr.map((v, i) => `<div class="ljk-c ${v ? 'ok' : 'bad'}"><small>${i + 1}</small><b>${esc(v || '–')}</b></div>`).join('')}</div>`;
+}
+function ljkTabKunci(u) {
+  const row = ljkKunciRowSafe(u), p = u.parsed;
+  return `<div class="card"><div class="card-h"><h3>Kunci Jawaban · ${esc(u.mapel)}</h3></div>
+    <div class="row"><label class="field"><span>Jenjang</span><select class="inp" data-ch="ljkJenj">${LJK_J.map(j => `<option ${j === u.jenjang ? 'selected' : ''}>${j}</option>`).join('')}</select></label></div>
+    <p class="help" style="margin:8px 0">${row ? `Sudah tersimpan (${esc(row.oleh)}). ` : 'Belum ada kunci untuk jenjang ini. '}Tempel dari Excel/Word atau ketik: boleh satu kolom 40 baris (berurutan), atau tiap baris bernomor, mis. <code>1 A</code>, <code>31 ACD</code>, <code>36 S</code>.</p>
+    <textarea class="inp" id="ljkTxt" data-in="ljkTxt" rows="8" style="width:100%;font-family:monospace" placeholder="1 A&#10;2 C&#10;...&#10;31 ACD&#10;...&#10;36 S&#10;37 TS">${esc(u.txt)}</textarea>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="ljkCekKunci">${ic('check')}Periksa</button>${row ? `<button class="btn ghost" data-act="ljkMuatKunci">${ic('list')}Muat kunci tersimpan</button>` : ''}<button class="btn" data-act="ljkSimpanKunci">${ic('check')}Simpan kunci</button></div>
+    ${p ? `<div style="margin-top:12px">${p.err.length ? `<div class="note bad"><b>${p.err.length} masalah</b><br>${p.err.slice(0, 8).map(esc).join('<br>')}${p.err.length > 8 ? '<br>…' : ''}</div>` : '<div class="note ok">Kunci lengkap dan valid.</div>'}${ljkGridKunci(p.kunci)}</div>` : ''}</div>`;
+}
+const ljkKunciRowSafe = u => ljkKunciRow(u.mapel, u.jenjang);
+INP.ljkJenj = el => { const u = ljkState(); u.jenjang = el.value; u.parsed = null; u.txt = ''; render('ljk'); };
+INP.ljkTxt = el => { ljkState().txt = el.value; };
+ACT.ljkCekKunci = () => { const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.parsed = ljkParseKunci(u.txt); render('ljk'); };
+ACT.ljkMuatKunci = () => { const u = ljkState(), row = ljkKunciRowSafe(u); if (!row) return; const a = ljkKunciArr(row); u.txt = a.map((v, i) => (i + 1) + ' ' + v).join('\n'); u.parsed = ljkParseKunci(u.txt); render('ljk'); };
+ACT.ljkSimpanKunci = async el => {
+  const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.parsed = ljkParseKunci(u.txt);
+  if (u.parsed.err.length) { render('ljk'); return toast('Kunci belum lengkap/valid — periksa daftar masalah.', 'bad'); }
+  el.disabled = true; const r = await rpc('ljk.kunciSimpan', { id_periode: D.id_periode, mapel: u.mapel, jenjang: u.jenjang, kunci: u.parsed.kunci }); el.disabled = false;
+  if (!r.ok) return r.auth ? 0 : toast(r.message || 'Gagal menyimpan kunci.', 'bad');
+  toast('Kunci ' + u.mapel + ' ' + u.jenjang + ' tersimpan' + (r.data && r.data.dihitung_ulang ? ' · ' + r.data.dihitung_ulang + ' nilai dihitung ulang' : '') + '.');
+  await ljkMuat(true);
+};
+
+/* ----- Tab 2: Pindai ----- */
+function ljkInfo(sh) {
+  const u = ljkState(), ps = ljkByTes()[sh.tes] || null, jj = ljkJenjangPs(ps), kr = ps ? ljkKunciRow(u.mapel, jj) : null;
+  const kunci = kr ? ljkKunciArr(kr) : null;
+  return { ps, jj, kunci, skor: kunci ? ljkSkor(sh.jwb, kunci) : null };
+}
+function ljkGridJwb(sh, kunci) {
+  return `<div class="ljk-grid">${sh.jwb.map((v, i) => {
+    const no = i + 1, k = kunci ? kunci[i] : null; let c = '';
+    if (!v) c = 'kos'; else if (k == null) c = ''; else if (no >= 31 && no <= 35) { const bn = v.split('').filter(x => k.indexOf(x) >= 0).length, sl = v.length - bn; c = (bn === k.length && !sl) ? 'ok' : bn > sl ? 'part' : 'bad'; } else c = v === k ? 'ok' : 'bad';
+    if (sh.cek[no] === 'ganda') c += ' dbl'; else if (sh.cek[no] === 'ragu') c += ' rg';
+    return `<button class="ljk-c ${c}" data-act="ljkEdit" data-s="${sh.id}" data-n="${no}" aria-label="Nomor ${no}: ${esc(v || 'kosong')}"><small>${no}</small><b>${esc(v || '–')}</b></button>`;
+  }).join('')}</div>`;
+}
+function ljkCard(sh) {
+  if (!sh.ok) return `<div class="card ljk-sh err"><div class="row" style="justify-content:space-between"><b>${esc(sh.file)}</b><button class="btn ghost" data-act="ljkBuang" data-s="${sh.id}">${ic('x')}Buang</button></div><div class="note bad">${esc(sh.pesan)}</div></div>`;
+  const I = ljkInfo(sh), tesOk = /^\d{6}$/.test(sh.tes), cekN = Object.keys(sh.cek).length, dup = S.ljk.sheets.filter(x => x.ok && x.tes === sh.tes && x.id !== sh.id && tesOk).length;
+  const st = sh.saved ? `<span class="pill H">${ic('check')}Tersimpan${sh.timpa ? ' (menimpa)' : ''}</span>` : sh.gagal ? `<span class="pill A">${esc(sh.gagal)}</span>` : '';
+  return `<div class="card ljk-sh ${sh.saved ? 'saved' : ''}"><div class="ljk-top"><img class="ljk-th" src="${sh.thumb}" alt="Pratinjau ${esc(sh.file)}">
+    <div class="ljk-meta"><label class="field"><span>Nomor Tes</span><input class="inp" inputmode="numeric" maxlength="6" value="${esc(sh.tes.replace(/[_]/g, ''))}" data-ch="ljkTes" data-s="${sh.id}" style="max-width:150px;font-family:monospace;font-size:18px"></label>
+      <div>${I.ps ? `<b>${esc(I.ps.nama)}</b> · ${esc(I.ps.kode_kelas)}` : `<span class="pill A">${tesOk ? 'Nomor tes tidak terdaftar' : 'Nomor tes belum terbaca — ketik manual'}</span>`}</div>
+      <div>${I.skor ? `Pilihan: <b>${I.skor.pilihan}</b> (${I.skor.skor}/${I.skor.maks})` : I.ps ? `<span class="pill A">Kunci ${esc(ljkState().mapel)} ${esc(I.jj)} belum diisi</span>` : ''} ${cekN ? `<span class="pill A">${cekN} nomor perlu dicek</span>` : ''} ${dup ? '<span class="pill A">Nomor tes ganda di antrean</span>' : ''} ${st}</div></div>
+    <button class="ibtn" data-act="ljkBuang" data-s="${sh.id}" aria-label="Buang lembar ini">${ic('x')}</button></div>
+    ${ljkGridJwb(sh, I.kunci)}<p class="help" style="margin-top:6px">Hijau benar · merah salah · abu kosong · bingkai oranye = ganda/ragu (periksa). Ketuk nomor untuk mengoreksi.</p></div>`;
+}
+function ljkTabPindai(u) {
+  const L = ljkInit(), ada = LJK_J.map(j => `<span class="pill ${ljkKunciRow(u.mapel, j) ? 'H' : 'A'}">${j} ${ljkKunciRow(u.mapel, j) ? '✓' : 'belum ada kunci'}</span>`).join(' ');
+  const siap = L.sheets.filter(s => s.ok && !s.saved && /^\d{6}$/.test(s.tes)).length;
+  return `<div class="card"><div class="card-h"><h3>Pindai · ${esc(u.mapel)}</h3></div><p class="help" style="margin-bottom:8px">Kunci: ${ada}</p>
+    <p class="help" style="margin-bottom:10px">Tips foto: seluruh lembar masuk bingkai (24 kotak hitam di tepi terlihat), kertas rata, cahaya merata tanpa bayangan tangan, HP tegak lurus di atas lembar.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn"><input type="file" accept="image/*" capture="environment" hidden data-ch="ljkFile">${ic('print')}Ambil foto</label><label class="btn ghost"><input type="file" accept="image/*" multiple hidden data-ch="ljkFile">${ic('list')}Pilih dari galeri</label>
+    ${L.sheets.length ? `<button class="btn ghost" data-act="ljkKosongkan">${ic('x')}Kosongkan antrean</button>` : ''}</div>
+    ${L.busy ? `<p class="help" style="margin-top:10px"><b>${esc(L.busy)}</b></p>` : ''}</div>
+    ${L.sheets.map(ljkCard).join('')}
+    ${L.sheets.length ? `<div class="card" style="position:sticky;bottom:8px"><button class="btn" data-act="ljkSimpanHasil" ${siap ? '' : 'disabled'}>${ic('check')}Simpan ${siap} lembar ke Nilai</button></div>` : ''}`;
+}
+INP.ljkFile = async el => {
+  const files = [...el.files]; el.value = ''; if (!files.length) return; const L = ljkInit();
+  for (let i = 0; i < files.length; i++) {
+    L.busy = 'Memindai ' + (i + 1) + '/' + files.length + '…'; render('ljk');
+    let r; try { r = await ljkPindaiFile(files[i]); } catch (e) { r = { ok: false, pesan: e.message || 'Gagal membaca gambar.' }; }
+    L.sheets.push({ id: uidc('L'), file: files[i].name || 'foto', ok: r.ok, pesan: r.pesan, tes: r.tes || '', jwb: r.jwb || [], cek: r.cek || {}, thumb: r.thumb, saved: false });
+  }
+  L.busy = ''; render('ljk');
+};
+INP.ljkTes = el => { const sh = ljkInit().sheets.find(x => x.id === el.dataset.s); if (sh) { sh.tes = el.value.replace(/\D/g, '').slice(0, 6); sh.saved = false; sh.gagal = ''; render('ljk'); } };
+ACT.ljkBuang = el => { const L = ljkInit(); L.sheets = L.sheets.filter(x => x.id !== el.dataset.s); render('ljk'); };
+ACT.ljkKosongkan = () => { const L = ljkInit(); if (L.sheets.some(s => s.ok && !s.saved)) confirmBox('Kosongkan antrean?', 'Lembar yang belum disimpan akan dibuang.', 'Kosongkan', () => { L.sheets = []; render('ljk'); }, true); else { L.sheets = []; render('ljk'); } };
+ACT.ljkEdit = el => {
+  const sh = ljkInit().sheets.find(x => x.id === el.dataset.s), no = +el.dataset.n; if (!sh) return; const cur = sh.jwb[no - 1] || '';
+  const opts = no <= 30 ? ['A', 'B', 'C', 'D', 'E'] : no <= 35 ? ['A', 'B', 'C', 'D', 'E'] : ['S', 'TS'], multi = no >= 31 && no <= 35, pil = no >= 36 ? (cur === 'S+TS' ? [] : [cur]) : cur.split('');
+  modal({ title: 'Nomor ' + no + ' (' + ljkBagian(no) + ')', body: `<p class="help">${multi ? 'Pilih semua huruf yang dihitamkan.' : 'Pilih satu jawaban, atau kosongkan.'}</p><div class="row" id="ljkOpts" style="gap:8px;flex-wrap:wrap">${opts.map(o => `<label class="btn ghost" style="gap:8px"><input type="${multi ? 'checkbox' : 'radio'}" name="ljkv" value="${o}" ${pil.indexOf(o) >= 0 ? 'checked' : ''}>${o}</label>`).join('')}</div>`, foot: `<button class="btn ghost" id="ljkKos">Kosongkan</button><button class="btn" id="ljkOk">Terapkan</button>` });
+  const tutup = v => { sh.jwb[no - 1] = v; delete sh.cek[no]; sh.saved = false; sh.gagal = ''; closeModal(); render('ljk'); };
+  $('#ljkKos').onclick = () => tutup(''); $('#ljkOk').onclick = () => tutup([...document.querySelectorAll('#ljkOpts input:checked')].map(x => x.value).join(''));
+};
+ACT.ljkSimpanHasil = async el => {
+  const u = ljkState(), L = ljkInit(), tes = ljkByTes(), pilih = L.sheets.filter(s => s.ok && !s.saved && /^\d{6}$/.test(s.tes));
+  if (!pilih.length) return; el.disabled = true; L.busy = 'Menyimpan…'; render('ljk');
+  for (let i = 0; i < pilih.length; i += 40) {
+    const bagian = pilih.slice(i, i + 40), r = await rpc('ljk.simpanHasil', { id_periode: D.id_periode, mapel: u.mapel, hasil: bagian.map(s => ({ no_tes: s.tes, jawaban: s.jwb })) });
+    if (!r.ok) { if (!r.auth) toast(r.message || 'Gagal menyimpan. Lembar tetap di antrean — coba lagi.', 'bad'); break; }
+    (r.data.hasil || []).forEach((h, k) => { const s = bagian[k]; if (!s) return; if (h.ok) { s.saved = true; s.timpa = h.timpa; s.gagal = ''; } else s.gagal = h.pesan; });
+  }
+  L.busy = ''; const ok = L.sheets.filter(s => s.saved).length, gagal = pilih.filter(s => !s.saved).length;
+  toast(ok + ' lembar tersimpan' + (gagal ? ', ' + gagal + ' gagal (lihat keterangan merah)' : '') + '.', gagal ? 'bad' : '');
+  await ljkMuat(true);
+};
+
+/* ----- Tab 3: Nilai ----- */
+function ljkNilaiRows(u) {
+  const L = ljkInit(); return L.nilai.filter(o => String(o.mapel).toUpperCase() === u.mapel).map(o => { const ps = ljkPsId(o.id_peserta); return Object.assign({ nama: ps.nama || o.id_peserta, kelas: ps.kode_kelas || '' }, o); })
+    .filter(o => !u.kelas || o.kelas === u.kelas).sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || String(a.nama).localeCompare(String(b.nama)));
+}
+function ljkTabNilai(u) {
+  const rows = ljkNilaiRows(u), L = ljkInit(), kl = [...new Set(L.nilai.filter(o => String(o.mapel).toUpperCase() === u.mapel).map(o => ljkPsId(o.id_peserta).kode_kelas).filter(Boolean))].sort();
+  const rata = rows.length ? Math.round(rows.reduce((t, r) => t + Number(r.pilihan || 0), 0) / rows.length * 100) / 100 : 0;
+  return `<div class="card"><div class="card-h"><h3>Nilai · ${esc(u.mapel)}</h3><div class="row" style="gap:8px"><button class="btn ghost" data-act="ljkRefresh">${ic('shuffle')}Muat ulang</button><button class="btn" data-act="ljkExcel">${ic('list')}Excel</button></div></div>
+    <div class="row"><label class="field"><span>Kelas</span><select class="inp" data-ch="ljkKelas"><option value="">Semua</option>${kl.map(k => `<option ${k === u.kelas ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label></div>
+    <p class="help" style="margin:8px 0">${rows.length} murid · rata-rata nilai pilihan ${rata}. Nilai akhir = ${L.bobot}% pilihan + ${100 - L.bobot}% essay (isi nilai essay 0–100 di kolom Essay).</p>
+    ${!rows.length ? kosong('list', L.loaded ? 'Belum ada lembar yang dipindai untuk mapel ini.' : 'Memuat…') : `<div class="tblwrap"><table><thead><tr><th>No Tes</th><th>Nama</th><th>Kelas</th><th>PG</th><th>PGK</th><th>S/TS</th><th>Pilihan</th><th>Essay</th><th>Akhir</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.no_tes)}</td><td>${esc(r.nama)}</td><td>${esc(r.kelas)}</td><td>${r.skor_pg}</td><td>${r.skor_pgk}</td><td>${r.skor_st}</td><td><b>${r.pilihan}</b> <small>(${r.skor}/${r.maks})</small></td>
+      <td><input class="inp" inputmode="decimal" style="width:76px;min-height:36px" value="${esc(r.essay)}" data-ch="ljkEssay" data-id="${esc(r.id_peserta)}" aria-label="Nilai essay ${esc(r.nama)}"></td><td id="ak-${esc(r.id_peserta)}"><b>${r.akhir === '' ? '–' : r.akhir}</b></td>
+      <td><button class="ibtn" data-act="ljkHapus" data-id="${esc(r.id_peserta)}" aria-label="Hapus nilai ${esc(r.nama)}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>`}</div>`;
+}
+INP.ljkKelas = el => { ljkState().kelas = el.value; render('ljk'); };
+ACT.ljkRefresh = () => ljkMuat(true);
+INP.ljkEssay = async el => {
+  const u = ljkState(), L = ljkInit(), id = el.dataset.id, v = el.value.trim().replace(',', '.'), o = L.nilai.find(x => x.id_peserta === id && String(x.mapel).toUpperCase() === u.mapel); if (!o) return;
+  if (v !== '' && (isNaN(Number(v)) || Number(v) < 0 || Number(v) > 100)) { toast('Nilai essay harus 0–100.', 'bad'); el.value = o.essay; return; }
+  const r = await rpc('ljk.essay', { id_periode: D.id_periode, mapel: u.mapel, id_peserta: id, essay: v });
+  if (!r.ok) { if (!r.auth) toast(r.message || 'Gagal menyimpan essay.', 'bad'); el.value = o.essay; return; }
+  o.essay = v === '' ? '' : Number(v); o.akhir = r.data.akhir; const c = document.getElementById('ak-' + id); if (c) c.innerHTML = '<b>' + (o.akhir === '' ? '–' : o.akhir) + '</b>';
+};
+ACT.ljkHapus = el => { const u = ljkState(), id = el.dataset.id, o = ljkInit().nilai.find(x => x.id_peserta === id && String(x.mapel).toUpperCase() === u.mapel); if (!o) return; const ps = ljkPsId(id);
+  confirmBox('Hapus nilai?', 'Nilai LJK ' + esc(ps.nama || id) + ' (' + esc(u.mapel) + ') akan dihapus. Lembar bisa dipindai ulang.', 'Hapus', async () => { const r = await rpc('ljk.hapus', { id_periode: D.id_periode, mapel: u.mapel, id_peserta: id }); if (!r.ok) return r.auth ? 0 : toast(r.message || 'Gagal menghapus.', 'bad'); await ljkMuat(true); toast('Nilai dihapus.'); }, true); };
+ACT.ljkExcel = async () => {
+  const u = ljkState(), rows = ljkNilaiRows(u); if (!rows.length) return toast('Belum ada nilai untuk diekspor.', 'bad');
+  try { await lib('xlsx'); const head = ['No Tes', 'Nama', 'Kelas', 'Skor PG', 'Skor PGK', 'Skor S/TS', 'Skor', 'Maks', 'Nilai Pilihan', 'Nilai Essay', 'Nilai Akhir'], body = rows.map(r => [r.no_tes, r.nama, r.kelas, r.skor_pg, r.skor_pgk, r.skor_st, r.skor, r.maks, r.pilihan, r.essay, r.akhir]);
+    const ws = XLSX.utils.aoa_to_sheet([head].concat(body)); ws['!cols'] = [10, 30, 9, 8, 9, 9, 7, 7, 12, 11, 11].map(x => ({ wch: x })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Nilai LJK'); XLSX.writeFile(wb, 'nilai-ljk-' + u.mapel.replace(/[^A-Z0-9]+/g, '-') + '.xlsx'); } catch (e) { toast(e.message, 'bad'); }
+};
 

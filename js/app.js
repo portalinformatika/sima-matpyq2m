@@ -55,6 +55,7 @@ const LIBS = {
   xlsx: [['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'], () => window.XLSX],
   jspdf: [['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'], () => window.jspdf && window.jspdf.jsPDF],
   autotable: [['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'], () => window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable],
+  pdfjs: [['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'], () => window.pdfjsLib],
   qr: [['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'], () => window.qrcode]
 };
 const _lp = {};
@@ -1180,10 +1181,13 @@ ACT.lapKor = el => {
 };
 ACT.lapBatal = el => {
   const sid = el.dataset.s, no = el.dataset.r, s = IX.sm[sid] || {};
-  confirmBox('Batalkan kirim laporan?', `Laporan ruang <b>${esc(no)}</b> · ${esc(s.label || '')} akan dibuka lagi. Data kehadiran yang sudah diisi tetap ada dan bisa diperbaiki, lalu <b>dikirim ulang</b>. Selama belum dikirim ulang, ruang ini tercatat <b>belum lapor</b>.`, 'Batalkan Kirim', () => {
+  confirmBox('Batalkan kirim laporan?', `Laporan ruang <b>${esc(no)}</b> · ${esc(s.label || '')} akan dibuka lagi. Data kehadiran yang sudah diisi tetap ada dan bisa diperbaiki, lalu <b>dikirim ulang</b>. Selama belum dikirim ulang, ruang ini tercatat <b>belum lapor</b>.`, 'Batalkan Kirim', async () => {
+    // Menunggu konfirmasi server dulu (tanpa ubah tampilan lebih dulu) agar tidak muncul "berhasil" lalu "gagal".
+    toast('Membatalkan kirim…');
+    const r = await rpc('laporan.batal', { id_periode: D.id_periode, id_sesi: sid, no_ruang: no });
+    if (!r.ok) { if (r.auth) return; return toast(/tidak dikenal/i.test(r.message || '') ? 'Server belum memakai versi terbaru, jadi fitur ini belum bisa. Minta Admin memasang backend terbaru (Apps Script → Deploy → Kelola deployment → Versi baru).' : (r.message || 'Gagal membatalkan. Coba lagi.'), 'bad', 9000); }
     D.laporan = D.laporan.filter(l => l.id_sesi + '|' + l.no_ruang !== sid + '|' + no); const pgw = !bolehKelola(); S.ab = null; S.ui.editing = false; closeModal(); buildIndex();
-    enqueue('laporan.batal', { id_periode: D.id_periode, id_sesi: sid, no_ruang: no }, { persist: true, label: 'Batal kirim laporan', ok: () => fetchBoot(true) });
-    toast('Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.', 'ok'); if (pgw) { abOpen(sid, no, false); go('plapor'); } else render('laporan');
+    fetchBoot(true); toast('Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.', 'ok'); if (pgw) { abOpen(sid, no, false); go('plapor'); } else render('laporan');
   }, true);
 };
 ACT.abBatal = () => { S.ab = null; S.ui.editing = false; closeModal(); };
@@ -2297,7 +2301,8 @@ function ljkNorm(g, w, h) {
 }
 
 /** Cari kotak hitam penanda: komponen terhubung (gelap <150) berbentuk persegi padat. */
-function ljkKotak(n, w, h) {
+function ljkKotak(n, w, h, sc) {
+  sc = sc || 1; const mn = 15 * sc, mxx = 70 * sc;
   const lab = new Uint8Array(w * h), out = [], st = new Int32Array(w * h);
   for (let s0 = 0; s0 < w * h; s0++) {
     if (lab[s0] || n[s0] >= 150) continue;
@@ -2311,7 +2316,7 @@ function ljkKotak(n, w, h) {
       if (y < h - 1 && !lab[p + w] && n[p + w] < 150) { lab[p + w] = 1; st[sp++] = p + w; }
     }
     const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-    if (bw >= 15 && bw <= 70 && bh >= 15 && bh <= 70 && bw / bh > .8 && bw / bh < 1.25 && area / (bw * bh) > .85) out.push([(x0 + x1) / 2, (y0 + y1) / 2, (bw + bh) / 2]);
+    if (bw >= mn && bw <= mxx && bh >= mn && bh <= mxx && bw / bh > .8 && bw / bh < 1.25 && area / (bw * bh) > .85) out.push([(x0 + x1) / 2, (y0 + y1) / 2, (bw + bh) / 2]);
   }
   return out;
 }
@@ -2363,25 +2368,32 @@ function ljkHomografi(A, B) {
 }
 const ljkProy = (H, x, y) => { const z = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / z, (H[3] * x + H[4] * y + H[5]) / z]; };
 
+/** Petakan templat→foto dari hasil RANSAC kemiripan lalu sempurnakan jadi homografi. Mengembalikan {H, pairs} atau null. */
+function ljkPetakan(PS, TS, b) {
+  const proj0 = k => [b.c * TS[k][0] - b.sn * TS[k][1] + b.tx, b.sn * TS[k][0] + b.c * TS[k][1] + b.ty];
+  let pairs = [];
+  for (let k = 0; k < TS.length; k++) { const p = proj0(k); let bi = -1, bd = 1e9; PS.forEach((q, m) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; bi = m; } }); if (bd < b.s * 10) pairs.push([k, bi]); }
+  let H = ljkHomografi(pairs.map(p => TS[p[0]]), pairs.map(p => PS[p[1]])); if (!H) return null;
+  for (const tolF of [6, 4]) {                          // dua putaran penyempurnaan
+    const np = []; for (let k = 0; k < TS.length; k++) { const p = ljkProy(H, TS[k][0], TS[k][1]); let bi = -1, bd = 1e9; PS.forEach((q, m) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; bi = m; } }); if (bd < b.s * tolF) np.push([k, bi]); }
+    if (np.length >= 8) { const H2 = ljkHomografi(np.map(p => TS[p[0]]), np.map(p => PS[p[1]])); if (H2) { H = H2; pairs = np; } }
+  }
+  return { H, pairs };
+}
 /** Pindai satu gambar abu-abu ternormalisasi. Mengembalikan {ok, pesan?, tes, jwb, ragu, val, titik, skala, kotak}. */
 function ljkPindaiNorm(n, w, h) {
   const PS = ljkKotak(n, w, h), TS = LJK_TPL.sq;
   if (PS.length < 8) return { ok: false, pesan: 'Penanda hitam di tepi lembar kurang terlihat. Foto seluruh lembar, tegak lurus, cahaya merata.' };
   const b = ljkDaftar(PS, TS, LJK_TPL.w); if (!b || b.inl < 10) return { ok: false, pesan: 'Lembar tidak dikenali (hanya ' + (b ? b.inl : 0) + ' penanda cocok). Pastikan seluruh 4 sisi lembar masuk foto.' };
-  const proj0 = k => [b.c * TS[k][0] - b.sn * TS[k][1] + b.tx, b.sn * TS[k][0] + b.c * TS[k][1] + b.ty];
-  let pairs = [];
-  for (let k = 0; k < TS.length; k++) { const p = proj0(k); let bi = -1, bd = 1e9; PS.forEach((q, m) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; bi = m; } }); if (bd < b.s * 10) pairs.push([k, bi]); }
-  let H = ljkHomografi(pairs.map(p => TS[p[0]]), pairs.map(p => PS[p[1]])); if (!H) return { ok: false, pesan: 'Penanda sejajar — foto tidak bisa dipetakan.' };
-  for (const tolF of [6, 4]) {                          // dua putaran penyempurnaan
-    const np = []; for (let k = 0; k < TS.length; k++) { const p = ljkProy(H, TS[k][0], TS[k][1]); let bi = -1, bd = 1e9; PS.forEach((q, m) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; bi = m; } }); if (bd < b.s * tolF) np.push([k, bi]); }
-    if (np.length >= 8) { const H2 = ljkHomografi(np.map(p => TS[p[0]]), np.map(p => PS[p[1]])); if (H2) { H = H2; pairs = np; } }
-  }
+  const pt = ljkPetakan(PS, TS, b); if (!pt) return { ok: false, pesan: 'Penanda sejajar — foto tidak bisa dipetakan.' };
+  const H = pt.H, pairs = pt.pairs;
   if (pairs.length < 12) return { ok: false, pesan: 'Hanya ' + pairs.length + ' dari 24 penanda terbaca. Foto ulang dengan seluruh lembar terlihat.' };
   const o = ljkProy(H, 600, 900), ox = ljkProy(H, 610, 900), oy = ljkProy(H, 600, 910), s = Math.sqrt(Math.abs((ox[0] - o[0]) * (oy[1] - o[1]) - (ox[1] - o[1]) * (oy[0] - o[0]))) / 10, rr = Math.max(4, Math.floor(5.5 * s));
   const off = []; for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) if (dx * dx + dy * dy <= rr * rr) off.push(dx, dy);
   const ukur = pt => { const p = ljkProy(H, pt[0], pt[1]), cx = Math.round(p[0]), cy = Math.round(p[1]); let sum = 0, c = 0; for (let i = 0; i < off.length; i += 2) { const x = cx + off[i], y = cy + off[i + 1]; if (x >= 0 && y >= 0 && x < w && y < h) { sum += n[y * w + x]; c++; } } return { v: c ? 1 - sum / c / 255 : 0, x: p[0], y: p[1] }; };
   const T = LJK_TPL, R = { tes: T.tes.map(c => c.map(ukur)), pg: T.pg.map(c => c.map(ukur)), pgk: T.pgk.map(c => c.map(ukur)), st: T.st.map(c => c.map(ukur)) };
-  const hs = ljkTafsir(R); return Object.assign({ ok: true, skala: s, kotak: pairs.length, R }, hs);
+  let rs = 0; pairs.forEach(p => { const q = ljkProy(H, TS[p[0]][0], TS[p[0]][1]); rs += Math.hypot(q[0] - PS[p[1]][0], q[1] - PS[p[1]][1]); }); rs = rs / pairs.length / (LJK_TPL.w * s);
+  const hs = ljkTafsir(R); const out = Object.assign({ ok: true, skala: s, kotak: pairs.length, res: rs, R }, hs); out.mutu = ljkMutu(out); return out;
 }
 
 /** Tafsirkan ukuran kegelapan → nomor tes + 40 jawaban (+ daftar yang perlu dicek). */
@@ -2395,15 +2407,33 @@ function ljkTafsir(R, thr) {
   return { tes, jwb, cek };
 }
 
+/** Penilaian mutu hasil pindai → daftar peringatan (kosong = meyakinkan). */
+function ljkMutu(r) {
+  const w = [];
+  if (!/^\d{6}$/.test(r.tes)) w.push('Nomor tes tidak terbaca penuh — ketik manual.');
+  if (r.kotak < 14) w.push('Hanya ' + r.kotak + ' dari 24 penanda terbaca (foto miring, gelap, atau terpotong).');
+  const kos = r.jwb.slice(0, 30).filter(x => !x).length; if (kos >= 8) w.push(kos + ' dari 30 pilihan ganda kosong — pastikan bukan salah baca (kertas melengkung/bayangan).');
+  const gd = Object.values(r.cek).filter(x => x === 'ganda').length; if (gd >= 4) w.push(gd + ' nomor terbaca ganda — kemungkinan bayangan atau posisi bulatan meleset.');
+  const rg = Object.keys(r.cek).length; if (rg >= 15) w.push(rg + ' nomor bertanda samar (pensil tipis?) — periksa satu per satu.');
+  return w;
+}
+/** Kanvas → nomor tes & jawaban (dipakai foto, PDF, dan kamera langsung). */
+async function ljkPindaiCanvas(cv) {
+  await new Promise(r => setTimeout(r, 0));
+  const baca = c => { const w = c.width, h = c.height, rgba = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data; return ljkPindaiNorm(ljkNorm(ljkGray(rgba, w, h), w, h), w, h); };
+  let r = baca(cv), pakai = cv;
+  if (!r.ok && cv.width > cv.height) {            // lembar potret yang terfoto/terpindai mendatar: coba putar ±90°
+    for (const deg of [90, -90]) { const c2 = document.createElement('canvas'); c2.width = cv.height; c2.height = cv.width; const x = c2.getContext('2d', { willReadFrequently: true }); x.translate(c2.width / 2, c2.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(cv, -cv.width / 2, -cv.height / 2); const r2 = baca(c2); if (r2.ok) { r = r2; pakai = c2; break; } c2.width = c2.height = 0; }
+  }
+  r.thumb = ljkThumb(pakai, r); if (pakai !== cv) pakai.width = pakai.height = 0; return r;
+}
 /** Gambar → nomor tes & jawaban. Mengembalikan juga kanvas kerja (untuk pratinjau). */
 async function ljkPindaiFile(file) {
   let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { bmp = await new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => no(new Error('Gambar tidak bisa dibuka.')); im.src = u; }); }
   const W0 = bmp.width || bmp.naturalWidth, H0 = bmp.height || bmp.naturalHeight, f = Math.min(1, LJK_MAXW / Math.max(1, Math.min(W0, H0))), w = Math.round(W0 * f), h = Math.round(H0 * f);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, w, h);
   if (bmp.close) bmp.close();
-  await new Promise(r => setTimeout(r, 0));
-  const rgba = cx.getImageData(0, 0, w, h).data, n = ljkNorm(ljkGray(rgba, w, h), w, h), r = ljkPindaiNorm(n, w, h);
-  r.thumb = ljkThumb(cv, r); return r;
+  const r = await ljkPindaiCanvas(cv); cv.width = cv.height = 0; return r;
 }
 /** Pratinjau kecil: foto + lingkaran hijau (terisi) pada bulatan terbaca. */
 function ljkThumb(cv, r) {
@@ -2511,6 +2541,7 @@ ACT.ljkSimpanKunci = async el => {
 };
 
 /* ----- Tab 2: Pindai ----- */
+const ljkSiap = s => s.ok && !s.saved && /^\d{6}$/.test(s.tes) && (!(s.mutu && s.mutu.length) || s.dicek);
 function ljkInfo(sh) {
   const u = ljkState(), ps = ljkByTes()[sh.tes] || null, jj = ljkJenjangPs(ps), kr = ps ? ljkKunciRow(u.mapel, jj) : null;
   const kunci = kr ? ljkKunciArr(kr) : null;
@@ -2526,9 +2557,9 @@ function ljkGridJwb(sh, kunci) {
 }
 function ljkCard(sh) {
   if (!sh.ok) return `<div class="card ljk-sh err"><div class="row" style="justify-content:space-between"><b>${esc(sh.file)}</b><button class="btn ghost" data-act="ljkBuang" data-s="${sh.id}">${ic('x')}Buang</button></div><div class="note bad">${esc(sh.pesan)}</div></div>`;
-  const I = ljkInfo(sh), tesOk = /^\d{6}$/.test(sh.tes), cekN = Object.keys(sh.cek).length, dup = S.ljk.sheets.filter(x => x.ok && x.tes === sh.tes && x.id !== sh.id && tesOk).length;
+  const I = ljkInfo(sh), perlu = sh.mutu && sh.mutu.length && !sh.dicek, tesOk = /^\d{6}$/.test(sh.tes), cekN = Object.keys(sh.cek).length, dup = S.ljk.sheets.filter(x => x.ok && x.tes === sh.tes && x.id !== sh.id && tesOk).length;
   const st = sh.saved ? `<span class="pill H">${ic('check')}Tersimpan${sh.timpa ? ' (menimpa)' : ''}</span>` : sh.gagal ? `<span class="pill A">${esc(sh.gagal)}</span>` : '';
-  return `<div class="card ljk-sh ${sh.saved ? 'saved' : ''}"><div class="ljk-top"><img class="ljk-th" src="${sh.thumb}" alt="Pratinjau ${esc(sh.file)}">
+  return `<div class="card ljk-sh ${sh.saved ? 'saved' : ''} ${perlu ? 'warn' : ''}">${perlu ? `<div class="ljk-warn"><b>${ic('alert')}Periksa dulu sebelum disimpan</b><ul>${sh.mutu.map(m => `<li>${esc(m)}</li>`).join('')}</ul><button class="btn ghost" data-act="ljkPeriksa" data-s="${sh.id}">${ic('check')}Sudah saya periksa</button></div>` : ''}<div class="ljk-top"><img class="ljk-th" src="${sh.thumb}" alt="Pratinjau ${esc(sh.file)}">
     <div class="ljk-meta"><label class="field"><span>Nomor Tes</span><input class="inp" inputmode="numeric" maxlength="6" value="${esc(sh.tes.replace(/[_]/g, ''))}" data-ch="ljkTes" data-s="${sh.id}" style="max-width:150px;font-family:monospace;font-size:18px"></label>
       <div>${I.ps ? `<b>${esc(I.ps.nama)}</b> · ${esc(I.ps.kode_kelas)}` : `<span class="pill A">${tesOk ? 'Nomor tes tidak terdaftar' : 'Nomor tes belum terbaca — ketik manual'}</span>`}</div>
       <div>${I.skor ? `Pilihan: <b>${I.skor.pilihan}</b> (${I.skor.skor}/${I.skor.maks})` : I.ps ? `<span class="pill A">Kunci ${esc(ljkState().mapel)} ${esc(I.jj)} belum diisi</span>` : ''} ${cekN ? `<span class="pill A">${cekN} nomor perlu dicek</span>` : ''} ${dup ? '<span class="pill A">Nomor tes ganda di antrean</span>' : ''} ${st}</div></div>
@@ -2537,23 +2568,114 @@ function ljkCard(sh) {
 }
 function ljkTabPindai(u) {
   const L = ljkInit(), ada = LJK_J.map(j => `<span class="pill ${ljkKunciRow(u.mapel, j) ? 'H' : 'A'}">${j} ${ljkKunciRow(u.mapel, j) ? '✓' : 'belum ada kunci'}</span>`).join(' ');
-  const siap = L.sheets.filter(s => s.ok && !s.saved && /^\d{6}$/.test(s.tes)).length;
+  const siap = L.sheets.filter(ljkSiap).length, tunda = L.sheets.filter(s => s.ok && !s.saved && s.mutu && s.mutu.length && !s.dicek).length;
   return `<div class="card"><div class="card-h"><h3>Pindai · ${esc(u.mapel)}</h3></div><p class="help" style="margin-bottom:8px">Kunci: ${ada}</p>
     <p class="help" style="margin-bottom:10px">Tips foto: seluruh lembar masuk bingkai (24 kotak hitam di tepi terlihat), kertas rata, cahaya merata tanpa bayangan tangan, HP tegak lurus di atas lembar.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn"><input type="file" accept="image/*" capture="environment" hidden data-ch="ljkFile">${ic('print')}Ambil foto</label><label class="btn ghost"><input type="file" accept="image/*" multiple hidden data-ch="ljkFile">${ic('list')}Pilih dari galeri</label>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="ljkKamera">${ic('print')}Kamera langsung</button><label class="btn ghost"><input type="file" accept="image/*" capture="environment" hidden data-ch="ljkFile">${ic('print')}Ambil foto</label><label class="btn ghost"><input type="file" accept="image/*,application/pdf,.pdf" multiple hidden data-ch="ljkFile">${ic('list')}Foto / PDF dari berkas</label>
     ${L.sheets.length ? `<button class="btn ghost" data-act="ljkKosongkan">${ic('x')}Kosongkan antrean</button>` : ''}</div>
     ${L.busy ? `<p class="help" style="margin-top:10px"><b>${esc(L.busy)}</b></p>` : ''}</div>
     ${L.sheets.map(ljkCard).join('')}
-    ${L.sheets.length ? `<div class="card" style="position:sticky;bottom:8px"><button class="btn" data-act="ljkSimpanHasil" ${siap ? '' : 'disabled'}>${ic('check')}Simpan ${siap} lembar ke Nilai</button></div>` : ''}`;
+    ${L.sheets.length ? `<div class="card" style="position:sticky;bottom:8px"><button class="btn" data-act="ljkSimpanHasil" ${siap ? '' : 'disabled'}>${ic('check')}Simpan ${siap} lembar ke Nilai</button>${tunda ? ` <span class="pill A">${tunda} lembar menunggu diperiksa (oranye)</span>` : ''}</div>` : ''}`;
 }
+/* ---------- PDF multi-halaman (pdf.js dimuat hanya saat dipakai) ---------- */
+const LJK_PDFW = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'];
+async function ljkPdfSiap() {
+  await lib('pdfjs'); const P = window.pdfjsLib;
+  if (!P._simaW) { P._simaW = 1; let ok = false; for (const u of LJK_PDFW) { try { const t = await (await fetch(u)).text(); P.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); ok = true; break; } catch (e) { /* coba cadangan */ } } if (!ok) P.GlobalWorkerOptions.workerSrc = LJK_PDFW[0]; }
+  return P;
+}
+/** Pindai tiap halaman PDF satu per satu (hemat memori); tiapHal(i, total, hasil) dipanggil per halaman. */
+async function ljkPindaiPdf(file, tiapHal) {
+  const P = await ljkPdfSiap(), doc = await P.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, N = Math.min(doc.numPages, 150);
+  try {
+    for (let i = 1; i <= N; i++) {
+      let r; try {
+        const pg = await doc.getPage(i), v0 = pg.getViewport({ scale: 1 }), sc = Math.min(4, LJK_MAXW / Math.min(v0.width, v0.height)), v = pg.getViewport({ scale: sc });
+        const cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height); const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+        await pg.render({ canvasContext: cx, viewport: v }).promise; r = await ljkPindaiCanvas(cv); cv.width = cv.height = 0; pg.cleanup();
+      } catch (e) { r = { ok: false, pesan: 'Halaman ' + i + ' gagal dibaca: ' + (e.message || e) }; }
+      await tiapHal(i, N, r);
+    }
+    return doc.numPages > N ? doc.numPages - N : 0;
+  } finally { try { doc.destroy(); } catch (e) { /* abaikan */ } }
+}
+function ljkTambah(nama, r) { const L = ljkInit(); L.sheets.push({ id: uidc('L'), file: nama, ok: r.ok, pesan: r.pesan, tes: r.tes || '', jwb: r.jwb || [], cek: r.cek || {}, thumb: r.thumb, mutu: r.mutu || [], dicek: false, saved: false }); }
+const ljkEsPdf = f => /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
 INP.ljkFile = async el => {
   const files = [...el.files]; el.value = ''; if (!files.length) return; const L = ljkInit();
   for (let i = 0; i < files.length; i++) {
+    const f = files[i], lbl = files.length > 1 ? ' (berkas ' + (i + 1) + '/' + files.length + ')' : '';
+    if (ljkEsPdf(f)) {
+      L.busy = 'Memuat pembaca PDF…'; render('ljk');
+      try { const sisa = await ljkPindaiPdf(f, async (h, n, r) => { ljkTambah((f.name || 'PDF') + ' · hal ' + h, r); L.busy = 'Memindai PDF hal ' + h + '/' + n + lbl + '…'; render('ljk'); await new Promise(z => setTimeout(z, 0)); }); if (sisa) toast('PDF terlalu panjang: ' + sisa + ' halaman terakhir dilewati (maks 150 per berkas).', 'bad'); }
+      catch (e) { ljkTambah(f.name || 'PDF', { ok: false, pesan: 'PDF tidak bisa dibuka: ' + (e.message || 'berkas rusak / pustaka PDF gagal dimuat (cek internet).') }); }
+      continue;
+    }
     L.busy = 'Memindai ' + (i + 1) + '/' + files.length + '…'; render('ljk');
-    let r; try { r = await ljkPindaiFile(files[i]); } catch (e) { r = { ok: false, pesan: e.message || 'Gagal membaca gambar.' }; }
-    L.sheets.push({ id: uidc('L'), file: files[i].name || 'foto', ok: r.ok, pesan: r.pesan, tes: r.tes || '', jwb: r.jwb || [], cek: r.cek || {}, thumb: r.thumb, saved: false });
+    let r; try { r = await ljkPindaiFile(f); } catch (e) { r = { ok: false, pesan: e.message || 'Gagal membaca gambar.' }; }
+    ljkTambah(f.name || 'foto', r);
   }
   L.busy = ''; render('ljk');
+};
+ACT.ljkPeriksa = el => { const sh = ljkInit().sheets.find(x => x.id === el.dataset.s); if (sh) { sh.dicek = true; render('ljk'); } };
+
+/* ---------- Kamera langsung: kotak panduan pada penanda + ambil otomatis ---------- */
+const LJK_CAM = 1100;
+/** Deteksi cepat (tanpa membaca bulatan): posisi 24 penanda → {cocok, hit, miss, s}. */
+function ljkDeteksi(cv) {
+  const w = cv.width, h = cv.height, rgba = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data, n = ljkNorm(ljkGray(rgba, w, h), w, h), PS = ljkKotak(n, w, h, Math.min(w, h) / LJK_MAXW);
+  if (PS.length < 6) return { n: PS.length, cocok: 0, hit: [], miss: [] };
+  const TS = LJK_TPL.sq, b = ljkDaftar(PS, TS, LJK_TPL.w); if (!b || b.inl < 6) return { n: PS.length, cocok: 0, hit: [], miss: [] };
+  const pt = ljkPetakan(PS, TS, b); if (!pt) return { n: PS.length, cocok: 0, hit: [], miss: [] };
+  const used = {}, hit = [], miss = []; pt.pairs.forEach(p => { used[p[0]] = 1; hit.push(PS[p[1]]); });
+  TS.forEach((t, k) => { if (!used[k]) miss.push(ljkProy(pt.H, t[0], t[1])); });
+  return { n: PS.length, cocok: hit.length, hit, miss, s: Math.sqrt(Math.abs((ljkProy(pt.H, 610, 900)[0] - ljkProy(pt.H, 600, 900)[0]) * (ljkProy(pt.H, 600, 910)[1] - ljkProy(pt.H, 600, 900)[1]))) / 10 };
+}
+ACT.ljkKamera = async () => {
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return toast('Kamera langsung tidak tersedia di peramban ini. Pakai "Ambil foto".', 'bad');
+  if (document.getElementById('ljkCam')) return;
+  const L = ljkInit(), root = document.createElement('div'); root.id = 'ljkCam'; root.className = 'ljk-cam';
+  root.innerHTML = '<video playsinline muted autoplay></video><canvas class="ljk-ov"></canvas><div class="ljk-cam-top"><b id="ljkCamN">0 lembar</b><button class="btn" id="ljkCamX">Selesai</button></div><div class="ljk-cam-msg" id="ljkCamMsg">Membuka kamera…</div><button class="ljk-shutter" id="ljkCamBtn" aria-label="Ambil sekarang"></button>';
+  document.body.appendChild(root);
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false }); } catch (e) { root.remove(); return toast('Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini, atau pakai "Ambil foto".', 'bad'); }
+  const vd = root.querySelector('video'), ov = root.querySelector('.ljk-ov'), cv = document.createElement('canvas'), msgEl = $('#ljkCamMsg'); vd.srcObject = stream; try { await vd.play(); } catch (e) { /* autoplay */ }
+  let hidup = true, stabil = 0, tunggu = false, kosong = 0, sibuk = false, jml = 0, prev = null;
+  const msg = (t, k) => { msgEl.textContent = t; msgEl.className = 'ljk-cam-msg ' + (k || ''); };
+  const tutup = () => { hidup = false; try { stream.getTracks().forEach(t => t.stop()); } catch (e) { /* abaikan */ } document.removeEventListener('visibilitychange', vis); root.remove(); render('ljk'); };
+  const vis = () => { if (document.hidden) tutup(); }; document.addEventListener('visibilitychange', vis);
+  $('#ljkCamX').onclick = tutup;
+  const frame = () => { const W = vd.videoWidth, H = vd.videoHeight, f = Math.min(1, LJK_CAM / Math.min(W, H)); cv.width = Math.round(W * f); cv.height = Math.round(H * f); cv.getContext('2d', { willReadFrequently: true }).drawImage(vd, 0, 0, cv.width, cv.height); return cv; };
+  const gambar = d => {
+    ov.width = cv.width; ov.height = cv.height; const x = ov.getContext('2d'), w = ov.width, h = ov.height, k = w / 600;
+    const gw = Math.min(w * .94, h * .94 * 1276 / 1950), gh = gw * 1950 / 1276; x.lineWidth = 3 * k; x.setLineDash([14 * k, 10 * k]); x.strokeStyle = 'rgba(255,255,255,.55)'; x.strokeRect((w - gw) / 2, (h - gh) / 2, gw, gh); x.setLineDash([]);
+    const sz = d.s ? d.s * LJK_TPL.w * 1.7 : 0; x.lineWidth = 3.5 * k;
+    d.hit.forEach(p => { x.strokeStyle = d.cocok >= 22 ? '#2EE59D' : '#F5C320'; x.strokeRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz); });
+    x.strokeStyle = '#F78C4D'; x.setLineDash([6 * k, 5 * k]); d.miss.forEach(p => { x.strokeRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz); }); x.setLineDash([]);
+  };
+  const ambil = async paksa => {
+    if (sibuk) return; sibuk = true; msg('Memindai…', 'ok');
+    try {
+      const W = vd.videoWidth, H = vd.videoHeight, f = Math.min(1, LJK_MAXW / Math.min(W, H)), c = document.createElement('canvas'); c.width = Math.round(W * f); c.height = Math.round(H * f); c.getContext('2d', { willReadFrequently: true }).drawImage(vd, 0, 0, c.width, c.height);
+      const r = await ljkPindaiCanvas(c); c.width = c.height = 0; r.hasil = true; const dup = r.ok && /^\d{6}$/.test(r.tes) && L.sheets.some(s => s.ok && s.tes === r.tes);
+      jml++; ljkTambah('kamera ' + jml, r); $('#ljkCamN').textContent = jml + ' lembar'; try { navigator.vibrate && navigator.vibrate(70); } catch (e) { /* abaikan */ }
+      root.classList.add('flash'); setTimeout(() => root.classList.remove('flash'), 180);
+      if (!r.ok) msg('✗ ' + r.pesan + ' Coba lagi.', 'bad'); else if (r.mutu.length) msg('⚠ Tes ' + (r.tes.replace(/_/g, '?')) + ' — ' + r.mutu[0] + ' (cek di daftar). Angkat lembar.', 'warn'); else msg('✓ Tes ' + r.tes + (dup ? ' (sudah ada di antrean!)' : '') + ' — angkat lembar, ganti lembar berikutnya.', dup ? 'warn' : 'ok');
+      tunggu = !paksa; kosong = 0; stabil = 0;
+    } catch (e) { msg('Gagal memindai: ' + (e.message || e), 'bad'); }
+    sibuk = false;
+  };
+  $('#ljkCamBtn').onclick = () => ambil(true);
+  msg('Arahkan kamera ke seluruh lembar LJK (24 kotak hitam di tepi).');
+  const loop = async () => {
+    if (!hidup) return; if (sibuk || vd.readyState < 2 || !vd.videoWidth) return setTimeout(loop, 150);
+    const d = ljkDeteksi(frame()); gambar(d);
+    const cx = d.hit.length ? d.hit.reduce((a, p) => a + p[0], 0) / d.hit.length : 0, cy = d.hit.length ? d.hit.reduce((a, p) => a + p[1], 0) / d.hit.length : 0, geser = prev && d.hit.length ? Math.hypot(cx - prev[0], cy - prev[1]) : 1e9; prev = d.hit.length ? [cx, cy] : null;
+    if (tunggu) { if (d.cocok < 12) { if (++kosong >= 2) { tunggu = false; stabil = 0; msg('Siap — arahkan lembar berikutnya.'); } } else kosong = 0; }
+    else if (d.cocok >= 22) { if (geser < cv.width * .015) stabil++; else stabil = 0; msg(stabil >= 2 ? 'Tahan sebentar…' : 'Terbaca ' + d.cocok + '/24 — jangan bergerak', 'ok'); if (stabil >= 3) { await ambil(false); } }
+    else { stabil = 0; msg(d.cocok >= 14 ? 'Terbaca ' + d.cocok + '/24 — masukkan seluruh lembar, kertas rata (kotak oranye = belum terbaca)' : d.n >= 6 ? 'Dekatkan / tegakkan HP di atas lembar (terbaca ' + d.cocok + '/24)' : 'Arahkan kamera ke seluruh lembar LJK (24 kotak hitam di tepi).', d.cocok >= 14 ? 'warn' : ''); }
+    setTimeout(loop, 40);
+  };
+  loop();
 };
 INP.ljkTes = el => { const sh = ljkInit().sheets.find(x => x.id === el.dataset.s); if (sh) { sh.tes = el.value.replace(/\D/g, '').slice(0, 6); sh.saved = false; sh.gagal = ''; render('ljk'); } };
 ACT.ljkBuang = el => { const L = ljkInit(); L.sheets = L.sheets.filter(x => x.id !== el.dataset.s); render('ljk'); };
@@ -2566,7 +2688,7 @@ ACT.ljkEdit = el => {
   $('#ljkKos').onclick = () => tutup(''); $('#ljkOk').onclick = () => tutup([...document.querySelectorAll('#ljkOpts input:checked')].map(x => x.value).join(''));
 };
 ACT.ljkSimpanHasil = async el => {
-  const u = ljkState(), L = ljkInit(), tes = ljkByTes(), pilih = L.sheets.filter(s => s.ok && !s.saved && /^\d{6}$/.test(s.tes));
+  const u = ljkState(), L = ljkInit(), tes = ljkByTes(), pilih = L.sheets.filter(ljkSiap);
   if (!pilih.length) return; el.disabled = true; L.busy = 'Menyimpan…'; render('ljk');
   for (let i = 0; i < pilih.length; i += 40) {
     const bagian = pilih.slice(i, i + 40), r = await rpc('ljk.simpanHasil', { id_periode: D.id_periode, mapel: u.mapel, hasil: bagian.map(s => ({ no_tes: s.tes, jawaban: s.jwb })) });

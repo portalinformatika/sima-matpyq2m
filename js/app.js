@@ -2271,7 +2271,12 @@ start();
    templat (RANSAC kemiripan) → homografi → ukur kegelapan tiap bulatan → tafsir jawaban.
    ===================================================================== */
 const LJK_TPL = {"w":19,"sq":[[793.5,1155.5],[568.5,1155.5],[344.0,1155.5],[91.5,1155.5],[793.5,1015.5],[568.5,1015.5],[344.0,1015.5],[91.5,1015.5],[793.5,874.5],[568.5,874.5],[344.0,874.5],[91.5,874.5],[793.5,734.5],[568.5,734.5],[344.0,734.5],[91.5,734.5],[793.5,594.0],[568.5,594.0],[344.0,594.0],[91.5,594.0],[793.5,453.5],[568.5,453.5],[344.0,453.5],[91.5,453.5]],"tes":[[[161.5,566.0],[161.5,594.0],[161.5,622.0],[161.5,650.0],[161.5,678.5],[161.5,706.5],[161.5,734.5],[161.5,762.5],[161.5,790.5],[161.5,818.5]],[[189.5,566.0],[189.5,594.0],[189.5,622.0],[189.5,650.5],[189.5,678.5],[189.5,706.5],[189.5,734.5],[189.5,762.5],[189.5,790.5],[189.5,818.5]],[[217.5,566.0],[217.5,594.0],[217.5,622.0],[217.5,650.5],[217.5,678.5],[217.5,706.5],[217.5,734.5],[217.5,762.5],[217.5,790.5],[217.5,818.5]],[[246.0,566.0],[245.5,594.0],[246.0,622.0],[246.0,650.5],[246.0,678.5],[245.5,706.5],[246.0,734.5],[246.0,762.5],[246.0,790.5],[245.5,818.5]],[[274.0,566.0],[274.0,594.0],[274.0,622.0],[274.0,650.0],[274.0,678.5],[274.0,706.5],[274.0,734.5],[274.0,762.5],[274.0,790.5],[274.0,818.5]],[[302.0,566.0],[302.0,594.0],[302.0,622.0],[302.0,650.5],[302.0,678.5],[302.0,706.5],[302.0,734.5],[302.0,762.5],[302.0,790.5],[302.0,818.5]]],"pg":[[[161.5,1015.5],[189.5,1015.5],[217.5,1015.5],[246.0,1015.5],[274.0,1015.5]],[[161.5,1043.5],[189.5,1043.5],[217.5,1043.5],[245.5,1043.5],[274.0,1043.5]],[[161.5,1071.5],[189.5,1071.5],[217.5,1071.5],[246.0,1071.5],[274.0,1071.5]],[[161.5,1099.5],[189.5,1099.5],[217.5,1099.5],[246.0,1099.5],[274.0,1099.5]],[[161.5,1127.5],[189.5,1127.5],[217.5,1127.5],[246.0,1127.5],[274.0,1127.5]],[[414.0,510.0],[442.5,510.0],[470.5,510.0],[498.5,510.0],[526.5,510.0]],[[414.0,538.0],[442.5,538.0],[470.5,538.0],[498.5,538.0],[526.5,538.0]],[[414.5,566.0],[442.5,566.0],[470.5,566.0],[498.5,566.0],[526.5,566.0]],[[414.0,594.0],[442.5,594.0],[470.5,594.0],[498.5,594.0],[526.5,594.0]],[[414.0,622.0],[442.5,622.0],[470.5,622.0],[498.5,622.0],[526.5,622.0]],[[414.5,678.5],[442.5,678.5],[470.5,678.5],[498.5,678.5],[526.5,678.5]],[[414.0,706.5],[442.5,706.5],[470.5,706.5],[498.5,706.5],[526.5,706.5]],[[414.0,734.5],[442.5,734.5],[470.5,734.5],[498.5,734.5],[526.5,734.5]],[[414.0,762.5],[442.5,762.5],[470.5,762.5],[498.5,762.5],[526.5,762.5]],[[414.0,790.5],[442.5,790.5],[470.5,790.5],[498.5,790.5],[526.5,790.5]],[[414.0,846.5],[442.5,846.5],[470.5,846.5],[498.5,846.5],[526.5,846.5]],[[414.0,875.0],[442.5,875.0],[470.5,875.0],[498.5,875.0],[526.5,875.0]],[[414.5,903.0],[442.5,903.0],[470.5,903.0],[498.5,903.0],[526.5,903.0]],[[414.0,931.0],[442.5,931.0],[470.5,931.0],[498.5,931.0],[526.5,931.0]],[[414.0,959.0],[442.5,959.0],[470.5,959.0],[498.5,959.0],[526.5,959.0]],[[414.5,1015.5],[442.5,1015.5],[470.5,1015.5],[498.5,1015.5],[526.5,1015.5]],[[414.0,1043.5],[442.5,1043.5],[470.5,1043.5],[498.5,1043.5],[526.5,1043.5]],[[414.0,1071.5],[442.5,1071.5],[470.5,1071.5],[498.5,1071.5],[526.5,1071.5]],[[414.0,1099.5],[442.5,1099.5],[470.5,1099.5],[498.5,1099.5],[526.5,1099.5]],[[414.0,1127.5],[442.5,1127.5],[470.5,1127.5],[498.5,1127.5],[526.5,1127.5]],[[638.5,510.0],[667.0,510.0],[695.0,510.0],[723.0,510.0],[751.0,510.0]],[[639.0,538.0],[667.0,538.0],[695.0,538.0],[723.0,538.0],[751.0,538.0]],[[638.5,566.0],[667.0,566.0],[695.0,566.0],[723.0,566.0],[751.0,566.0]],[[638.5,594.0],[667.0,594.0],[695.0,594.0],[723.0,594.0],[751.0,594.0]],[[638.5,622.0],[667.0,622.0],[695.0,622.0],[723.0,622.0],[751.0,622.0]]],"pgk":[[[639.0,762.5],[667.0,762.5],[695.0,762.5],[723.0,762.5],[751.0,762.5]],[[639.0,790.5],[667.0,790.5],[695.0,790.5],[723.0,790.5],[751.0,790.5]],[[638.5,818.5],[667.0,818.5],[695.0,818.5],[723.0,818.5],[751.0,818.5]],[[638.5,846.5],[667.0,846.5],[695.0,846.5],[723.0,846.5],[751.0,846.5]],[[639.0,875.0],[667.0,875.0],[695.0,875.0],[723.0,875.0],[751.0,875.0]]],"st":[[[667.0,1015.5],[723.0,1015.5]],[[667.0,1043.5],[723.0,1043.5]],[[667.0,1071.5],[723.0,1071.5]],[[667.0,1099.5],[723.0,1099.5]],[[667.0,1127.5],[723.0,1127.5]]]};
-const LJK_THR = 0.30, LJK_RAGU = 0.15, LJK_MAXW = 1500, LJK_N = 40, LJK_BOBOT = 50;
+/** Templat LJK Eksak (35 soal: PG 1–25, PG komplek 26–30, S/TS 31–35) — dari PDF LJK_EKSAK, 150 dpi. */
+const LJK_TPL_E = {"w":19,"sq":[[88.0,453.0],[343.0,453.0],[570.0,453.0],[797.0,453.0],[88.0,595.0],[343.0,595.0],[570.0,595.0],[797.0,595.0],[88.0,737.0],[343.0,737.0],[570.0,737.0],[797.0,737.0],[88.0,879.0],[343.0,879.0],[570.0,879.0],[797.0,879.0],[88.0,1021.0],[343.0,1021.0],[570.0,1021.0],[797.0,1021.0],[88.0,1162.5],[343.0,1162.5],[570.0,1162.5],[797.0,1162.5]],"tes":[[[159.0,567.0],[159.0,595.0],[159.0,623.5],[159.0,652.0],[159.0,680.0],[159.0,709.0],[159.0,737.0],[159.0,765.5],[159.0,794.0],[159.0,822.0]],[[187.5,567.0],[187.5,595.0],[187.5,623.5],[187.5,652.0],[187.5,680.0],[187.5,709.0],[187.5,737.0],[187.5,765.5],[187.5,794.0],[187.5,822.0]],[[216.0,567.0],[216.0,595.0],[216.0,623.5],[216.0,652.0],[216.0,680.0],[216.0,709.0],[216.0,737.0],[216.0,765.5],[216.0,794.0],[216.0,822.0]],[[244.0,567.0],[244.0,595.0],[244.0,623.5],[244.0,652.0],[244.0,680.0],[244.0,709.0],[244.0,737.0],[244.0,765.5],[244.0,794.0],[244.0,822.0]],[[272.5,567.0],[272.5,595.0],[272.5,623.5],[272.5,652.0],[272.5,680.0],[272.5,709.0],[272.5,737.0],[272.5,765.5],[272.5,794.0],[272.5,822.0]],[[301.0,567.0],[301.0,595.0],[301.0,623.5],[301.0,652.0],[301.0,680.0],[301.0,709.0],[301.0,737.0],[301.0,765.5],[301.0,794.0],[301.0,822.0]]],"pg":[[[159.0,992.0],[187.5,992.0],[216.0,992.0],[244.0,992.0],[272.5,992.0]],[[159.0,1021.0],[187.5,1021.0],[216.0,1021.0],[244.0,1021.0],[272.5,1021.0]],[[159.0,1049.0],[187.5,1049.0],[216.0,1049.0],[244.0,1049.0],[272.5,1049.0]],[[159.0,1077.5],[187.5,1077.5],[216.0,1077.5],[244.0,1077.5],[272.5,1077.5]],[[159.0,1106.0],[187.5,1106.0],[216.0,1106.0],[244.0,1106.0],[272.5,1106.0]],[[414.0,510.4],[442.5,510.4],[471.0,510.4],[499.0,510.4],[527.5,510.4]],[[414.0,538.3],[442.5,538.3],[471.0,538.3],[499.0,538.3],[527.5,538.3]],[[414.0,567.0],[442.5,567.0],[471.0,567.0],[499.0,567.0],[527.5,567.0]],[[414.0,595.0],[442.5,595.0],[471.0,595.0],[499.0,595.0],[527.5,595.0]],[[414.0,623.5],[442.5,623.5],[471.0,623.5],[499.0,623.5],[527.5,623.5]],[[414.0,737.0],[442.5,737.0],[471.0,737.0],[499.0,737.0],[527.5,737.0]],[[414.0,765.5],[442.5,765.5],[471.0,765.5],[499.0,765.5],[527.5,765.5]],[[414.0,794.0],[442.5,794.0],[471.0,794.0],[499.0,794.0],[527.5,794.0]],[[414.0,822.0],[442.5,822.0],[471.0,822.0],[499.0,822.0],[527.5,822.0]],[[414.0,850.5],[442.5,850.5],[471.0,850.5],[499.0,850.5],[527.5,850.5]],[[414.0,964.0],[442.5,964.0],[471.0,964.0],[499.0,964.0],[527.5,964.0]],[[414.0,992.0],[442.5,992.0],[471.0,992.0],[499.0,992.0],[527.5,992.0]],[[414.0,1021.0],[442.5,1021.0],[471.0,1021.0],[499.0,1021.0],[527.5,1021.0]],[[414.0,1049.0],[442.5,1049.0],[471.0,1049.0],[499.0,1049.0],[527.5,1049.0]],[[414.0,1077.5],[442.5,1077.5],[471.0,1077.5],[499.0,1077.5],[527.5,1077.5]],[[641.0,510.4],[669.0,510.4],[697.4,510.4],[726.0,510.4],[754.0,510.4]],[[641.0,538.4],[669.0,538.4],[697.4,538.4],[726.0,538.4],[754.0,538.4]],[[641.0,567.0],[669.0,567.0],[697.4,567.0],[726.0,567.0],[754.0,567.0]],[[641.0,595.0],[669.0,595.0],[697.4,595.0],[726.0,595.0],[754.0,595.0]],[[641.0,623.5],[669.0,623.5],[697.4,623.5],[726.0,623.5],[754.0,623.5]]],"pgk":[[[641.0,765.5],[669.0,765.5],[697.4,765.5],[726.0,765.5],[754.0,765.5]],[[641.0,794.0],[669.0,794.0],[697.4,794.0],[726.0,794.0],[754.0,794.0]],[[641.0,822.0],[669.0,822.0],[697.4,822.0],[726.0,822.0],[754.0,822.0]],[[641.0,850.5],[669.0,850.5],[697.4,850.5],[726.0,850.5],[754.0,850.5]],[[641.0,879.0],[669.0,879.0],[697.4,879.0],[726.0,879.0],[754.0,879.0]]],"st":[[[669.0,992.0],[726.0,992.0]],[[669.0,1021.0],[726.0,1021.0]],[[669.0,1049.0],[726.0,1049.0]],[[669.0,1077.5],[726.0,1077.5]],[[669.0,1106.0],[726.0,1106.0]]]};
+const LJK_TPLS = { NE: LJK_TPL, E: LJK_TPL_E }; let LJK_HINT = 'NE';
+/** Bulatan yang hanya ada di satu templat (jarak >6 px dari bulatan templat lain) — pembeda Eksak vs Non-Eksak. */
+const LJK_EKS = (() => { const all = T => [T.tes, T.pg, T.pgk, T.st].reduce((a, g) => a.concat(g.reduce((b, c) => b.concat(c), [])), []), A = all(LJK_TPL), B = all(LJK_TPL_E), uniq = (X, Y) => X.filter(p => !Y.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 6)); return { NE: uniq(A, B), E: uniq(B, A) }; })();
+const LJK_THR = 0.30, LJK_RAGU = 0.15, LJK_MAXW = 1500, LJK_N = 40, LJK_BOBOT = 50, LJK_JENIS_MARGIN = 0.08;
 
 function ljkGray(rgba, w, h) { const g = new Uint8Array(w * h); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8; return g; }
 
@@ -2380,29 +2385,43 @@ function ljkPetakan(PS, TS, b) {
   }
   return { H, pairs };
 }
-/** Pindai satu gambar abu-abu ternormalisasi. Mengembalikan {ok, pesan?, tes, jwb, ragu, val, titik, skala, kotak}. */
+/** Skala (piksel foto per piksel templat) dari homografi di tengah lembar. */
+function ljkSkalaH(H) { const o = ljkProy(H, 600, 900), ox = ljkProy(H, 610, 900), oy = ljkProy(H, 600, 910); return Math.sqrt(Math.abs((ox[0] - o[0]) * (oy[1] - o[1]) - (ox[1] - o[1]) * (oy[0] - o[0]))) / 10; }
+/** Kontras cincin cetak pada posisi bulatan templat T (tinggi bila templat cocok dengan lembar; ≈0 bila salah templat). */
+function ljkSkorCincin(n, w, h, pts, H) {
+  const s = ljkSkalaH(H), NA = 16, cs = [], sn = []; for (let a = 0; a < NA; a++) { cs.push(Math.cos(a * 2 * Math.PI / NA)); sn.push(Math.sin(a * 2 * Math.PI / NA)); }
+  const gel = (px, py, a, r0) => { let m = 255; for (const dr of [-.8, 0, .8]) { const x = Math.round(px + cs[a] * (r0 + dr * s)), y = Math.round(py + sn[a] * (r0 + dr * s)); if (x >= 0 && y >= 0 && x < w && y < h) { const v = n[y * w + x]; if (v < m) m = v; } } return 1 - m / 255; };
+  let tot = 0, cnt = 0;
+  pts.forEach(pt => { { const p = ljkProy(H, pt[0], pt[1]); let bg = 0; const rd = []; for (let a = 0; a < NA; a++) { rd.push(gel(p[0], p[1], a, 9.7 * s)); bg += gel(p[0], p[1], a, 14.5 * s); } bg /= NA; let ok = 0; rd.forEach(v => { if (v - bg > 0.12) ok++; }); tot += ok / NA; cnt++; } });
+  return cnt ? tot / cnt : 0;
+}
+/** Pindai satu gambar abu-abu ternormalisasi. Mengenali templat (Non-Eksak 40 soal / Eksak 35 soal) otomatis. */
 function ljkPindaiNorm(n, w, h) {
   const PS = ljkKotak(n, w, h), TS = LJK_TPL.sq;
   if (PS.length < 8) return { ok: false, pesan: 'Penanda hitam di tepi lembar kurang terlihat. Foto seluruh lembar, tegak lurus, cahaya merata.' };
   const b = ljkDaftar(PS, TS, LJK_TPL.w); if (!b || b.inl < 10) return { ok: false, pesan: 'Lembar tidak dikenali (hanya ' + (b ? b.inl : 0) + ' penanda cocok). Pastikan seluruh 4 sisi lembar masuk foto.' };
   const pt = ljkPetakan(PS, TS, b); if (!pt) return { ok: false, pesan: 'Penanda sejajar — foto tidak bisa dipetakan.' };
-  const H = pt.H, pairs = pt.pairs;
-  if (pairs.length < 12) return { ok: false, pesan: 'Hanya ' + pairs.length + ' dari 24 penanda terbaca. Foto ulang dengan seluruh lembar terlihat.' };
-  const o = ljkProy(H, 600, 900), ox = ljkProy(H, 610, 900), oy = ljkProy(H, 600, 910), s = Math.sqrt(Math.abs((ox[0] - o[0]) * (oy[1] - o[1]) - (ox[1] - o[1]) * (oy[0] - o[0]))) / 10, rr = Math.max(4, Math.floor(5.5 * s));
+  if (pt.pairs.length < 12) return { ok: false, pesan: 'Hanya ' + pt.pairs.length + ' dari 24 penanda terbaca. Foto ulang dengan seluruh lembar terlihat.' };
+  const cand = { NE: { pt, sk: ljkSkorCincin(n, w, h, LJK_EKS.NE, pt.H) } }, ptE = ljkPetakan(PS, LJK_TPL_E.sq, b);
+  if (ptE && ptE.pairs.length >= 12) cand.E = { pt: ptE, sk: ljkSkorCincin(n, w, h, LJK_EKS.E, ptE.H) };
+  let jn = 'NE', ragu = false;
+  if (cand.E) { const a = cand.NE.sk, e = cand.E.sk, m = Math.max(a, e); if (m < 0.35 || Math.abs(a - e) < LJK_JENIS_MARGIN) { jn = LJK_HINT === 'E' ? 'E' : 'NE'; ragu = true; } else jn = e > a ? 'E' : 'NE'; }
+  const T = LJK_TPLS[jn], H = cand[jn] ? cand[jn].pt.H : pt.H, pairs = cand[jn] ? cand[jn].pt.pairs : pt.pairs, TSj = T.sq;
+  const s = ljkSkalaH(H), rr = Math.max(4, Math.floor(5.5 * s));
   const off = []; for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) if (dx * dx + dy * dy <= rr * rr) off.push(dx, dy);
-  const ukur = pt => { const p = ljkProy(H, pt[0], pt[1]), cx = Math.round(p[0]), cy = Math.round(p[1]); let sum = 0, c = 0; for (let i = 0; i < off.length; i += 2) { const x = cx + off[i], y = cy + off[i + 1]; if (x >= 0 && y >= 0 && x < w && y < h) { sum += n[y * w + x]; c++; } } return { v: c ? 1 - sum / c / 255 : 0, x: p[0], y: p[1] }; };
-  const T = LJK_TPL, R = { tes: T.tes.map(c => c.map(ukur)), pg: T.pg.map(c => c.map(ukur)), pgk: T.pgk.map(c => c.map(ukur)), st: T.st.map(c => c.map(ukur)) };
-  let rs = 0; pairs.forEach(p => { const q = ljkProy(H, TS[p[0]][0], TS[p[0]][1]); rs += Math.hypot(q[0] - PS[p[1]][0], q[1] - PS[p[1]][1]); }); rs = rs / pairs.length / (LJK_TPL.w * s);
-  const hs = ljkTafsir(R); const out = Object.assign({ ok: true, skala: s, kotak: pairs.length, res: rs, R }, hs); out.mutu = ljkMutu(out); return out;
+  const ukur = q => { const p = ljkProy(H, q[0], q[1]), cx = Math.round(p[0]), cy = Math.round(p[1]); let sum = 0, c = 0; for (let i = 0; i < off.length; i += 2) { const x = cx + off[i], y = cy + off[i + 1]; if (x >= 0 && y >= 0 && x < w && y < h) { sum += n[y * w + x]; c++; } } return { v: c ? 1 - sum / c / 255 : 0, x: p[0], y: p[1] }; };
+  const R = { tes: T.tes.map(c => c.map(ukur)), pg: T.pg.map(c => c.map(ukur)), pgk: T.pgk.map(c => c.map(ukur)), st: T.st.map(c => c.map(ukur)) };
+  let rs = 0; pairs.forEach(p => { const q = ljkProy(H, TSj[p[0]][0], TSj[p[0]][1]); rs += Math.hypot(q[0] - PS[p[1]][0], q[1] - PS[p[1]][1]); }); rs = rs / pairs.length / (T.w * s);
+  const hs = ljkTafsir(R); const out = Object.assign({ ok: true, skala: s, kotak: pairs.length, res: rs, R, jenis: jn, jenisRagu: ragu, sk: { NE: cand.NE.sk, E: cand.E ? cand.E.sk : null } }, hs); out.mutu = ljkMutu(out); return out;
 }
 
 /** Tafsirkan ukuran kegelapan → nomor tes + 40 jawaban (+ daftar yang perlu dicek). */
 function ljkTafsir(R, thr) {
-  thr = thr || LJK_THR; const jwb = new Array(LJK_N).fill(''), cek = {}, hv = c => c.v >= thr, hr = c => c.v >= LJK_RAGU && c.v < thr;
+  thr = thr || LJK_THR; const np = R.pg.length, nk = R.pgk.length, N = np + nk + R.st.length, jwb = new Array(N).fill(''), cek = {}, hv = c => c.v >= thr, hr = c => c.v >= LJK_RAGU && c.v < thr;
   const grp = (cells, huruf) => huruf.filter((_, i) => hv(cells[i])).join('');
   R.pg.forEach((c, i) => { const no = i + 1; jwb[i] = grp(c, ['A', 'B', 'C', 'D', 'E']); if (jwb[i].length > 1) cek[no] = 'ganda'; else if (c.some(hr)) cek[no] = cek[no] || 'ragu'; });
-  R.pgk.forEach((c, i) => { jwb[30 + i] = grp(c, ['A', 'B', 'C', 'D', 'E']); if (c.some(hr)) cek[31 + i] = 'ragu'; });
-  R.st.forEach((c, i) => { const s = ['S', 'TS'].filter((_, k) => hv(c[k])); jwb[35 + i] = s.length > 1 ? 'S+TS' : s.join(''); if (s.length > 1) cek[36 + i] = 'ganda'; else if (c.some(hr)) cek[36 + i] = 'ragu'; });
+  R.pgk.forEach((c, i) => { jwb[np + i] = grp(c, ['A', 'B', 'C', 'D', 'E']); if (c.some(hr)) cek[np + 1 + i] = 'ragu'; });
+  R.st.forEach((c, i) => { const s = ['S', 'TS'].filter((_, k) => hv(c[k])); jwb[np + nk + i] = s.length > 1 ? 'S+TS' : s.join(''); if (s.length > 1) cek[np + nk + 1 + i] = 'ganda'; else if (c.some(hr)) cek[np + nk + 1 + i] = 'ragu'; });
   let tes = ''; R.tes.forEach(col => { const d = col.map((c, k) => hv(c) ? k : -1).filter(k => k >= 0); tes += d.length === 1 ? String(d[0]) : d.length ? '?' : '_'; });
   return { tes, jwb, cek };
 }
@@ -2410,9 +2429,10 @@ function ljkTafsir(R, thr) {
 /** Penilaian mutu hasil pindai → daftar peringatan (kosong = meyakinkan). */
 function ljkMutu(r) {
   const w = [];
+  if (r.jenisRagu) w.push('Jenis lembar (Eksak / Non-Eksak) tidak bisa dipastikan dari foto — dianggap ' + (r.jenis === 'E' ? 'Eksak' : 'Non-Eksak') + '. Pastikan benar.');
   if (!/^\d{6}$/.test(r.tes)) w.push('Nomor tes tidak terbaca penuh — ketik manual.');
   if (r.kotak < 14) w.push('Hanya ' + r.kotak + ' dari 24 penanda terbaca (foto miring, gelap, atau terpotong).');
-  const kos = r.jwb.slice(0, 30).filter(x => !x).length; if (kos >= 8) w.push(kos + ' dari 30 pilihan ganda kosong — pastikan bukan salah baca (kertas melengkung/bayangan).');
+  const npg = r.jenis === 'E' ? 25 : 30, kos = r.jwb.slice(0, npg).filter(x => !x).length; if (kos >= 8) w.push(kos + ' dari ' + npg + ' pilihan ganda kosong — pastikan bukan salah baca (kertas melengkung/bayangan).');
   const gd = Object.values(r.cek).filter(x => x === 'ganda').length; if (gd >= 4) w.push(gd + ' nomor terbaca ganda — kemungkinan bayangan atau posisi bulatan meleset.');
   const rg = Object.keys(r.cek).length; if (rg >= 15) w.push(rg + ' nomor bertanda samar (pensil tipis?) — periksa satu per satu.');
   return w;
@@ -2443,12 +2463,15 @@ function ljkThumb(cv, r) {
 }
 
 /* ---------- skor (cermin persis ljkSkor_ di server) ---------- */
-function ljkSkor(jwb, kunci) {
-  let pg = 0, pgk = 0, st = 0, maks = 0;
-  for (let i = 0; i < LJK_N; i++) {
+const LJK_DEF = { NE: { n: 40, pg: 30, pgk: 5, nama: 'Non-Eksak' }, E: { n: 35, pg: 25, pgk: 5, nama: 'Eksak' } };
+const ljkJ = j => j === 'E' ? 'E' : 'NE';
+const ljkJenisRow = row => row ? ljkJ(String(row.jenis || '').toUpperCase()) : null;
+function ljkSkor(jwb, kunci, jn) {
+  const d = LJK_DEF[ljkJ(jn || (kunci.length === 35 ? 'E' : 'NE'))]; let pg = 0, pgk = 0, st = 0, maks = 0;
+  for (let i = 0; i < d.n; i++) {
     const no = i + 1, j = jwb[i] || '', k = kunci[i] || '';
-    if (no <= 30) { maks += 1; if (j && j === k) pg++; }
-    else if (no <= 35) { maks += k.length; let b = 0, s = 0; j.split('').forEach(c => { if (k.indexOf(c) >= 0) b++; else s++; }); pgk += Math.max(0, b - s); }
+    if (no <= d.pg) { maks += 1; if (j && j === k) pg++; }
+    else if (no <= d.pg + d.pgk) { maks += k.length; let b = 0, s = 0; j.split('').forEach(c => { if (k.indexOf(c) >= 0) b++; else s++; }); pgk += Math.max(0, b - s); }
     else { maks += 1; if (j && j === k) st++; }
   }
   const skor = pg + pgk + st; return { pg, pgk, st, skor, maks, pilihan: maks ? Math.round(skor / maks * 10000) / 100 : 0 };
@@ -2456,13 +2479,14 @@ function ljkSkor(jwb, kunci) {
 const ljkAkhir = (p, e) => (e === '' || e == null) ? '' : Math.round(((S.ljk && S.ljk.bobot || LJK_BOBOT) / 100 * Number(p) + (1 - (S.ljk && S.ljk.bobot || LJK_BOBOT) / 100) * Number(e)) * 100) / 100;
 
 /* ---------- parsing kunci (ketik / tempel dari Excel) ---------- */
-function ljkNilaiKunci(no, v) {
-  v = String(v == null ? '' : v).trim().toUpperCase();
-  if (no >= 36) { if (/^(S|SETUJU|B|BENAR)$/.test(v)) return 'S'; if (/^(TS|TIDAK|TIDAK SETUJU|SALAH)$/.test(v)) return 'TS'; return ''; }
+function ljkNilaiKunci(no, v, jn) {
+  const d = LJK_DEF[ljkJ(jn)]; v = String(v == null ? '' : v).trim().toUpperCase();
+  if (no > d.pg + d.pgk) { if (/^(S|SETUJU|B|BENAR)$/.test(v)) return 'S'; if (/^(TS|TIDAK|TIDAK SETUJU|SALAH)$/.test(v)) return 'TS'; return ''; }
   const hs = [...new Set(v.replace(/[^A-E]/g, '').split(''))].sort().join('');
-  return no <= 30 ? (hs.length === 1 ? hs : '') : hs;
+  return no <= d.pg ? (hs.length === 1 ? hs : '') : hs;
 }
-function ljkParseKunci(txt) {
+function ljkParseKunci(txt, jn) {
+  const d = LJK_DEF[ljkJ(jn)], LJK_N = d.n;
   const lines = String(txt || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean); let items = [];
   if (lines.length === 1) items = lines[0].split(/[\t;]+/).map(s => s.trim()).filter(Boolean).map(v => ({ v })); if (lines.length === 1 && items.length < 5) items = lines[0].split(/\s*[,\s]\s*/).filter(Boolean).map(v => ({ v }));
   else if (lines.length > 1) items = lines.map(l => { const m = /^(\d{1,2})\s*[.):,;\t\-\s]+\s*(.+)$/.exec(l); return m ? { no: +m[1], v: m[2] } : { v: l }; });
@@ -2470,8 +2494,8 @@ function ljkParseKunci(txt) {
   if (items.some(x => x.no)) items.forEach(x => { if (x.no >= 1 && x.no <= LJK_N) arr[x.no - 1] = x.v; });
   else if (items.length === LJK_N) items.forEach((x, i) => arr[i] = x.v);
   else err.push('Terbaca ' + items.length + ' isian, seharusnya ' + LJK_N + ' (atau tulis dengan nomor: "1 A").');
-  const out = arr.map((v, i) => v == null ? '' : ljkNilaiKunci(i + 1, v));
-  out.forEach((v, i) => { if (!v) err.push('No ' + (i + 1) + ': ' + (i < 30 ? 'satu huruf A–E' : i < 35 ? 'huruf A–E (boleh lebih dari satu)' : 'S atau TS') + ' belum valid'); });
+  const out = arr.map((v, i) => v == null ? '' : ljkNilaiKunci(i + 1, v, jn));
+  out.forEach((v, i) => { if (!v) err.push('No ' + (i + 1) + ': ' + (i < d.pg ? 'satu huruf A–E' : i < d.pg + d.pgk ? 'huruf A–E (boleh lebih dari satu)' : 'S atau TS') + ' belum valid'); });
   return { kunci: out, err };
 }
 
@@ -2479,8 +2503,9 @@ function ljkParseKunci(txt) {
    TAMPILAN: Koreksi LJK  (tab: Kunci Jawaban · Pindai & Koreksi · Nilai)
    ===================================================================== */
 const LJK_J = ['X', 'XI', 'XII'];
-const ljkBagian = no => no <= 30 ? 'PG' : no <= 35 ? 'PGK' : 'S/TS';
-function ljkState() { return S.ui.ljk = Object.assign({ tab: 'kunci', mapel: '', jenjang: 'XII', kelas: '', txt: '', parsed: null }, S.ui.ljk || {}); }
+const ljkBagian = (no, jn) => { const d = LJK_DEF[ljkJ(jn)]; return no <= d.pg ? 'PG' : no <= d.pg + d.pgk ? 'PGK' : 'S/TS'; };
+const ljkHintMapel = mp => { const r = ((S.ljk && S.ljk.kunci) || []).filter(k => String(k.mapel).toUpperCase() === mp); return r.length ? ljkJenisRow(r[0]) : 'NE'; };
+function ljkState() { return S.ui.ljk = Object.assign({ tab: 'kunci', mapel: '', jenjang: 'XII', kelas: '', txt: '', parsed: null, jenis: null }, S.ui.ljk || {}); }
 function ljkInit() { if (!S.ljk) S.ljk = { sheets: [], kunci: [], nilai: [], roster: [], bobot: LJK_BOBOT, pid: null, loaded: false, busy: '' }; return S.ljk; }
 async function ljkMuat(paksa) {
   const L = ljkInit(); if (!D || (L.pid === D.id_periode && L.loaded && !paksa) || L.memuat) return; L.memuat = true;
@@ -2505,52 +2530,55 @@ VIEWS.ljk = () => {
   const sel = `<label class="field"><span>Mata pelajaran</span><select class="inp" data-ch="ljkMapel">${ml.map(m => `<option ${m === u.mapel ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>`;
   if (!ml.length) return `<div class="card">${kosong('edit', isPgw() ? 'Belum ada mapel yang ditugaskan kepada akun Anda. Hubungi Admin (menu Akun &amp; PIN).' : 'Belum ada mata pelajaran. Isi dulu menu Jadwal Tes → Sesi & Mapel.')}</div>`;
   return `<div class="card"><div class="card-h"><h3>Koreksi LJK</h3></div>
-    <p class="help" style="margin-bottom:10px">Foto lembar jawab (LJK Non-Eksak) → jawaban dibaca otomatis → dinilai dengan kunci. Nomor 1–30 PG, 31–35 PG komplek, 36–40 Setuju/Tidak. Essay dinilai manual lalu diisi di tab Nilai.</p>
+    <p class="help" style="margin-bottom:10px">Foto / PDF lembar jawab → jawaban dibaca otomatis → dinilai dengan kunci. <b>Non-Eksak</b> (40 soal): 1–30 PG, 31–35 PG komplek, 36–40 Setuju/Tidak. <b>Eksak</b> (35 soal): 1–25 PG, 26–30 PG komplek, 31–35 Setuju/Tidak. Jenis lembar dikenali otomatis dari foto. Essay dinilai manual lalu diisi di tab Nilai.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">${tab('kunci', 'Kunci Jawaban', 'edit')}${tab('pindai', 'Pindai & Koreksi', 'print')}${tab('nilai', 'Nilai', 'list')}</div>
     <div class="row" style="margin-top:12px">${sel}</div></div>
     ${u.tab === 'kunci' ? ljkTabKunci(u) : u.tab === 'pindai' ? ljkTabPindai(u) : ljkTabNilai(u)}`;
 };
 ACT.ljkTab = el => { ljkState().tab = el.dataset.t; render('ljk'); };
-INP.ljkMapel = el => { ljkState().mapel = el.value; ljkState().parsed = null; ljkState().txt = ''; render('ljk'); };
+INP.ljkMapel = el => { const u = ljkState(); u.mapel = el.value; u.parsed = null; u.txt = ''; u.jenis = null; render('ljk'); };
 
 /* ----- Tab 1: Kunci ----- */
 function ljkGridKunci(arr, err) {
   return `<div class="ljk-grid">${arr.map((v, i) => `<div class="ljk-c ${v ? 'ok' : 'bad'}"><small>${i + 1}</small><b>${esc(v || '–')}</b></div>`).join('')}</div>`;
 }
+const ljkJenisKunci = u => u.jenis || ljkJenisRow(ljkKunciRow(u.mapel, u.jenjang)) || 'NE';
 function ljkTabKunci(u) {
-  const row = ljkKunciRowSafe(u), p = u.parsed;
+  const row = ljkKunciRowSafe(u), p = u.parsed, jn = ljkJenisKunci(u), d = LJK_DEF[jn];
   return `<div class="card"><div class="card-h"><h3>Kunci Jawaban · ${esc(u.mapel)}</h3></div>
-    <div class="row"><label class="field"><span>Jenjang</span><select class="inp" data-ch="ljkJenj">${LJK_J.map(j => `<option ${j === u.jenjang ? 'selected' : ''}>${j}</option>`).join('')}</select></label></div>
-    <p class="help" style="margin:8px 0">${row ? `Sudah tersimpan (${esc(row.oleh)}). ` : 'Belum ada kunci untuk jenjang ini. '}Tempel dari Excel/Word atau ketik: boleh satu kolom 40 baris (berurutan), atau tiap baris bernomor, mis. <code>1 A</code>, <code>31 ACD</code>, <code>36 S</code>.</p>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><label class="field"><span>Jenjang</span><select class="inp" data-ch="ljkJenj">${LJK_J.map(j => `<option ${j === u.jenjang ? 'selected' : ''}>${j}</option>`).join('')}</select></label><label class="field"><span>Jenis LJK</span><select class="inp" data-ch="ljkJenis"><option value="NE" ${jn === 'NE' ? 'selected' : ''}>Non-Eksak (40 soal)</option><option value="E" ${jn === 'E' ? 'selected' : ''}>Eksak (35 soal)</option></select></label></div>
+    <p class="help" style="margin:8px 0">${row ? `Sudah tersimpan (${esc(row.oleh)}). ` : 'Belum ada kunci untuk jenjang ini. '}Tempel dari Excel/Word atau ketik: boleh satu kolom ${d.n} baris (berurutan), atau tiap baris bernomor, mis. <code>1 A</code>, <code>${d.pg + 1} ACD</code>, <code>${d.pg + d.pgk + 1} S</code>. Nomor 1–${d.pg} PG (satu huruf), ${d.pg + 1}–${d.pg + d.pgk} PG komplek, ${d.pg + d.pgk + 1}–${d.n} Setuju/Tidak.</p>
     <textarea class="inp" id="ljkTxt" data-in="ljkTxt" rows="8" style="width:100%;font-family:monospace" placeholder="1 A&#10;2 C&#10;...&#10;31 ACD&#10;...&#10;36 S&#10;37 TS">${esc(u.txt)}</textarea>
     <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="ljkCekKunci">${ic('check')}Periksa</button>${row ? `<button class="btn ghost" data-act="ljkMuatKunci">${ic('list')}Muat kunci tersimpan</button>` : ''}<button class="btn" data-act="ljkSimpanKunci">${ic('check')}Simpan kunci</button></div>
     ${p ? `<div style="margin-top:12px">${p.err.length ? `<div class="note bad"><b>${p.err.length} masalah</b><br>${p.err.slice(0, 8).map(esc).join('<br>')}${p.err.length > 8 ? '<br>…' : ''}</div>` : '<div class="note ok">Kunci lengkap dan valid.</div>'}${ljkGridKunci(p.kunci)}</div>` : ''}</div>`;
 }
 const ljkKunciRowSafe = u => ljkKunciRow(u.mapel, u.jenjang);
-INP.ljkJenj = el => { const u = ljkState(); u.jenjang = el.value; u.parsed = null; u.txt = ''; render('ljk'); };
+INP.ljkJenj = el => { const u = ljkState(); u.jenjang = el.value; u.parsed = null; u.txt = ''; u.jenis = null; render('ljk'); };
+INP.ljkJenis = el => { const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.jenis = ljkJ(el.value); u.parsed = null; render('ljk'); };
 INP.ljkTxt = el => { ljkState().txt = el.value; };
-ACT.ljkCekKunci = () => { const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.parsed = ljkParseKunci(u.txt); render('ljk'); };
-ACT.ljkMuatKunci = () => { const u = ljkState(), row = ljkKunciRowSafe(u); if (!row) return; const a = ljkKunciArr(row); u.txt = a.map((v, i) => (i + 1) + ' ' + v).join('\n'); u.parsed = ljkParseKunci(u.txt); render('ljk'); };
+ACT.ljkCekKunci = () => { const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.parsed = ljkParseKunci(u.txt, ljkJenisKunci(u)); render('ljk'); };
+ACT.ljkMuatKunci = () => { const u = ljkState(), row = ljkKunciRowSafe(u); if (!row) return; const a = ljkKunciArr(row); u.jenis = ljkJenisRow(row); u.txt = a.map((v, i) => (i + 1) + ' ' + v).join('\n'); u.parsed = ljkParseKunci(u.txt, u.jenis); render('ljk'); };
 ACT.ljkSimpanKunci = async el => {
-  const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.parsed = ljkParseKunci(u.txt);
+  const u = ljkState(), jn = ljkJenisKunci(u); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.parsed = ljkParseKunci(u.txt, jn);
   if (u.parsed.err.length) { render('ljk'); return toast('Kunci belum lengkap/valid — periksa daftar masalah.', 'bad'); }
-  el.disabled = true; const r = await rpc('ljk.kunciSimpan', { id_periode: D.id_periode, mapel: u.mapel, jenjang: u.jenjang, kunci: u.parsed.kunci }); el.disabled = false;
+  el.disabled = true; const r = await rpc('ljk.kunciSimpan', { id_periode: D.id_periode, mapel: u.mapel, jenjang: u.jenjang, jenis: jn, kunci: u.parsed.kunci }); el.disabled = false;
   if (!r.ok) return r.auth ? 0 : toast(r.message || 'Gagal menyimpan kunci.', 'bad');
   toast('Kunci ' + u.mapel + ' ' + u.jenjang + ' tersimpan' + (r.data && r.data.dihitung_ulang ? ' · ' + r.data.dihitung_ulang + ' nilai dihitung ulang' : '') + '.');
   await ljkMuat(true);
 };
 
 /* ----- Tab 2: Pindai ----- */
-const ljkSiap = s => s.ok && !s.saved && /^\d{6}$/.test(s.tes) && (!(s.mutu && s.mutu.length) || s.dicek);
+const ljkSiap = s => s.ok && !s.saved && /^\d{6}$/.test(s.tes) && !ljkInfo(s).beda && (!(s.mutu && s.mutu.length) || s.dicek);
 function ljkInfo(sh) {
   const u = ljkState(), ps = ljkByTes()[sh.tes] || null, jj = ljkJenjangPs(ps), kr = ps ? ljkKunciRow(u.mapel, jj) : null;
-  const kunci = kr ? ljkKunciArr(kr) : null;
-  return { ps, jj, kunci, skor: kunci ? ljkSkor(sh.jwb, kunci) : null };
+  const kunci = kr ? ljkKunciArr(kr) : null, jk = kr ? ljkJenisRow(kr) : null, beda = !!(kr && jk !== ljkJ(sh.jenis));
+  return { ps, jj, kunci, jk, beda, skor: kunci && !beda ? ljkSkor(sh.jwb, kunci, sh.jenis) : null };
 }
 function ljkGridJwb(sh, kunci) {
+  const dj = LJK_DEF[ljkJ(sh.jenis)];
   return `<div class="ljk-grid">${sh.jwb.map((v, i) => {
     const no = i + 1, k = kunci ? kunci[i] : null; let c = '';
-    if (!v) c = 'kos'; else if (k == null) c = ''; else if (no >= 31 && no <= 35) { const bn = v.split('').filter(x => k.indexOf(x) >= 0).length, sl = v.length - bn; c = (bn === k.length && !sl) ? 'ok' : bn > sl ? 'part' : 'bad'; } else c = v === k ? 'ok' : 'bad';
+    if (!v) c = 'kos'; else if (k == null) c = ''; else if (no > dj.pg && no <= dj.pg + dj.pgk) { const bn = v.split('').filter(x => k.indexOf(x) >= 0).length, sl = v.length - bn; c = (bn === k.length && !sl) ? 'ok' : bn > sl ? 'part' : 'bad'; } else c = v === k ? 'ok' : 'bad';
     if (sh.cek[no] === 'ganda') c += ' dbl'; else if (sh.cek[no] === 'ragu') c += ' rg';
     return `<button class="ljk-c ${c}" data-act="ljkEdit" data-s="${sh.id}" data-n="${no}" aria-label="Nomor ${no}: ${esc(v || 'kosong')}"><small>${no}</small><b>${esc(v || '–')}</b></button>`;
   }).join('')}</div>`;
@@ -2561,8 +2589,8 @@ function ljkCard(sh) {
   const st = sh.saved ? `<span class="pill H">${ic('check')}Tersimpan${sh.timpa ? ' (menimpa)' : ''}</span>` : sh.gagal ? `<span class="pill A">${esc(sh.gagal)}</span>` : '';
   return `<div class="card ljk-sh ${sh.saved ? 'saved' : ''} ${perlu ? 'warn' : ''}">${perlu ? `<div class="ljk-warn"><b>${ic('alert')}Periksa dulu sebelum disimpan</b><ul>${sh.mutu.map(m => `<li>${esc(m)}</li>`).join('')}</ul><button class="btn ghost" data-act="ljkPeriksa" data-s="${sh.id}">${ic('check')}Sudah saya periksa</button></div>` : ''}<div class="ljk-top"><img class="ljk-th" src="${sh.thumb}" alt="Pratinjau ${esc(sh.file)}">
     <div class="ljk-meta"><label class="field"><span>Nomor Tes</span><input class="inp" inputmode="numeric" maxlength="6" value="${esc(sh.tes.replace(/[_]/g, ''))}" data-ch="ljkTes" data-s="${sh.id}" style="max-width:150px;font-family:monospace;font-size:18px"></label>
-      <div>${I.ps ? `<b>${esc(I.ps.nama)}</b> · ${esc(I.ps.kode_kelas)}` : `<span class="pill A">${tesOk ? 'Nomor tes tidak terdaftar' : 'Nomor tes belum terbaca — ketik manual'}</span>`}</div>
-      <div>${I.skor ? `Pilihan: <b>${I.skor.pilihan}</b> (${I.skor.skor}/${I.skor.maks})` : I.ps ? `<span class="pill A">Kunci ${esc(ljkState().mapel)} ${esc(I.jj)} belum diisi</span>` : ''} ${cekN ? `<span class="pill A">${cekN} nomor perlu dicek</span>` : ''} ${dup ? '<span class="pill A">Nomor tes ganda di antrean</span>' : ''} ${st}</div></div>
+      <div><span class="pill">LJK ${LJK_DEF[ljkJ(sh.jenis)].nama}</span> ${I.ps ? `<b>${esc(I.ps.nama)}</b> · ${esc(I.ps.kode_kelas)}` : `<span class="pill A">${tesOk ? 'Nomor tes tidak terdaftar' : 'Nomor tes belum terbaca — ketik manual'}</span>`}</div>
+      <div>${I.beda ? `<span class="pill A">Lembar ${LJK_DEF[ljkJ(sh.jenis)].nama}, tetapi kunci ${esc(ljkState().mapel)} ${esc(I.jj)} berjenis ${LJK_DEF[I.jk].nama} — tidak bisa disimpan. Ubah jenis kunci atau pilih mapel yang benar.</span>` : I.skor ? `Pilihan: <b>${I.skor.pilihan}</b> (${I.skor.skor}/${I.skor.maks})` : I.ps ? `<span class="pill A">Kunci ${esc(ljkState().mapel)} ${esc(I.jj)} belum diisi</span>` : ''} ${cekN ? `<span class="pill A">${cekN} nomor perlu dicek</span>` : ''} ${dup ? '<span class="pill A">Nomor tes ganda di antrean</span>' : ''} ${st}</div></div>
     <button class="ibtn" data-act="ljkBuang" data-s="${sh.id}" aria-label="Buang lembar ini">${ic('x')}</button></div>
     ${ljkGridJwb(sh, I.kunci)}<p class="help" style="margin-top:6px">Hijau benar · merah salah · abu kosong · bingkai oranye = ganda/ragu (periksa). Ketuk nomor untuk mengoreksi.</p></div>`;
 }
@@ -2599,10 +2627,10 @@ async function ljkPindaiPdf(file, tiapHal) {
     return doc.numPages > N ? doc.numPages - N : 0;
   } finally { try { doc.destroy(); } catch (e) { /* abaikan */ } }
 }
-function ljkTambah(nama, r) { const L = ljkInit(); L.sheets.push({ id: uidc('L'), file: nama, ok: r.ok, pesan: r.pesan, tes: r.tes || '', jwb: r.jwb || [], cek: r.cek || {}, thumb: r.thumb, mutu: r.mutu || [], dicek: false, saved: false }); }
+function ljkTambah(nama, r) { const L = ljkInit(); L.sheets.push({ id: uidc('L'), file: nama, ok: r.ok, pesan: r.pesan, jenis: r.jenis || 'NE', tes: r.tes || '', jwb: r.jwb || [], cek: r.cek || {}, thumb: r.thumb, mutu: r.mutu || [], dicek: false, saved: false }); }
 const ljkEsPdf = f => /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
 INP.ljkFile = async el => {
-  const files = [...el.files]; el.value = ''; if (!files.length) return; const L = ljkInit();
+  const files = [...el.files]; el.value = ''; if (!files.length) return; const L = ljkInit(); LJK_HINT = ljkHintMapel(ljkState().mapel);
   for (let i = 0; i < files.length; i++) {
     const f = files[i], lbl = files.length > 1 ? ' (berkas ' + (i + 1) + '/' + files.length + ')' : '';
     if (ljkEsPdf(f)) {
@@ -2634,7 +2662,7 @@ function ljkDeteksi(cv) {
 ACT.ljkKamera = async () => {
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return toast('Kamera langsung tidak tersedia di peramban ini. Pakai "Ambil foto".', 'bad');
   if (document.getElementById('ljkCam')) return;
-  const L = ljkInit(), root = document.createElement('div'); root.id = 'ljkCam'; root.className = 'ljk-cam';
+  const L = ljkInit(), root = document.createElement('div'); root.id = 'ljkCam'; LJK_HINT = ljkHintMapel(ljkState().mapel); root.className = 'ljk-cam';
   root.innerHTML = '<video playsinline muted autoplay></video><canvas class="ljk-ov"></canvas><div class="ljk-cam-top"><b id="ljkCamN">0 lembar</b><button class="btn" id="ljkCamX">Selesai</button></div><div class="ljk-cam-msg" id="ljkCamMsg">Membuka kamera…</div><button class="ljk-shutter" id="ljkCamBtn" aria-label="Ambil sekarang"></button>';
   document.body.appendChild(root);
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false }); } catch (e) { root.remove(); return toast('Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini, atau pakai "Ambil foto".', 'bad'); }
@@ -2648,7 +2676,7 @@ ACT.ljkKamera = async () => {
   const gambar = d => {
     ov.width = cv.width; ov.height = cv.height; const x = ov.getContext('2d'), w = ov.width, h = ov.height, k = w / 600;
     const gw = Math.min(w * .94, h * .94 * 1276 / 1950), gh = gw * 1950 / 1276; x.lineWidth = 3 * k; x.setLineDash([14 * k, 10 * k]); x.strokeStyle = 'rgba(255,255,255,.55)'; x.strokeRect((w - gw) / 2, (h - gh) / 2, gw, gh); x.setLineDash([]);
-    const sz = d.s ? d.s * LJK_TPL.w * 1.7 : 0; x.lineWidth = 3.5 * k;
+    const sz = d.s ? Math.max(d.s * LJK_TPL.w * 2.8, 26 * k) : 0; x.lineWidth = 5 * k;
     d.hit.forEach(p => { x.strokeStyle = d.cocok >= 22 ? '#2EE59D' : '#F5C320'; x.strokeRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz); });
     x.strokeStyle = '#F78C4D'; x.setLineDash([6 * k, 5 * k]); d.miss.forEach(p => { x.strokeRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz); }); x.setLineDash([]);
   };
@@ -2659,7 +2687,7 @@ ACT.ljkKamera = async () => {
       const r = await ljkPindaiCanvas(c); c.width = c.height = 0; r.hasil = true; const dup = r.ok && /^\d{6}$/.test(r.tes) && L.sheets.some(s => s.ok && s.tes === r.tes);
       jml++; ljkTambah('kamera ' + jml, r); $('#ljkCamN').textContent = jml + ' lembar'; try { navigator.vibrate && navigator.vibrate(70); } catch (e) { /* abaikan */ }
       root.classList.add('flash'); setTimeout(() => root.classList.remove('flash'), 180);
-      if (!r.ok) msg('✗ ' + r.pesan + ' Coba lagi.', 'bad'); else if (r.mutu.length) msg('⚠ Tes ' + (r.tes.replace(/_/g, '?')) + ' — ' + r.mutu[0] + ' (cek di daftar). Angkat lembar.', 'warn'); else msg('✓ Tes ' + r.tes + (dup ? ' (sudah ada di antrean!)' : '') + ' — angkat lembar, ganti lembar berikutnya.', dup ? 'warn' : 'ok');
+      if (!r.ok) msg('✗ ' + r.pesan + ' Coba lagi.', 'bad'); else if (r.mutu.length) msg('⚠ Tes ' + (r.tes.replace(/_/g, '?')) + ' — ' + r.mutu[0] + ' (cek di daftar). Angkat lembar.', 'warn'); else msg('✓ Tes ' + r.tes + (r.jenis === 'E' ? ' · Eksak' : '') + (dup ? ' (sudah ada di antrean!)' : '') + ' — angkat lembar, ganti lembar berikutnya.', dup ? 'warn' : 'ok');
       tunggu = !paksa; kosong = 0; stabil = 0;
     } catch (e) { msg('Gagal memindai: ' + (e.message || e), 'bad'); }
     sibuk = false;
@@ -2682,8 +2710,8 @@ ACT.ljkBuang = el => { const L = ljkInit(); L.sheets = L.sheets.filter(x => x.id
 ACT.ljkKosongkan = () => { const L = ljkInit(); if (L.sheets.some(s => s.ok && !s.saved)) confirmBox('Kosongkan antrean?', 'Lembar yang belum disimpan akan dibuang.', 'Kosongkan', () => { L.sheets = []; render('ljk'); }, true); else { L.sheets = []; render('ljk'); } };
 ACT.ljkEdit = el => {
   const sh = ljkInit().sheets.find(x => x.id === el.dataset.s), no = +el.dataset.n; if (!sh) return; const cur = sh.jwb[no - 1] || '';
-  const opts = no <= 30 ? ['A', 'B', 'C', 'D', 'E'] : no <= 35 ? ['A', 'B', 'C', 'D', 'E'] : ['S', 'TS'], multi = no >= 31 && no <= 35, pil = no >= 36 ? (cur === 'S+TS' ? [] : [cur]) : cur.split('');
-  modal({ title: 'Nomor ' + no + ' (' + ljkBagian(no) + ')', body: `<p class="help">${multi ? 'Pilih semua huruf yang dihitamkan.' : 'Pilih satu jawaban, atau kosongkan.'}</p><div class="row" id="ljkOpts" style="gap:8px;flex-wrap:wrap">${opts.map(o => `<label class="btn ghost" style="gap:8px"><input type="${multi ? 'checkbox' : 'radio'}" name="ljkv" value="${o}" ${pil.indexOf(o) >= 0 ? 'checked' : ''}>${o}</label>`).join('')}</div>`, foot: `<button class="btn ghost" id="ljkKos">Kosongkan</button><button class="btn" id="ljkOk">Terapkan</button>` });
+  const dj = LJK_DEF[ljkJ(sh.jenis)], isSt = no > dj.pg + dj.pgk, opts = isSt ? ['S', 'TS'] : ['A', 'B', 'C', 'D', 'E'], multi = !isSt && no > dj.pg, pil = isSt ? (cur === 'S+TS' ? [] : [cur]) : cur.split('');
+  modal({ title: 'Nomor ' + no + ' (' + ljkBagian(no, sh.jenis) + ')', body: `<p class="help">${multi ? 'Pilih semua huruf yang dihitamkan.' : 'Pilih satu jawaban, atau kosongkan.'}</p><div class="row" id="ljkOpts" style="gap:8px;flex-wrap:wrap">${opts.map(o => `<label class="btn ghost" style="gap:8px"><input type="${multi ? 'checkbox' : 'radio'}" name="ljkv" value="${o}" ${pil.indexOf(o) >= 0 ? 'checked' : ''}>${o}</label>`).join('')}</div>`, foot: `<button class="btn ghost" id="ljkKos">Kosongkan</button><button class="btn" id="ljkOk">Terapkan</button>` });
   const tutup = v => { sh.jwb[no - 1] = v; delete sh.cek[no]; sh.saved = false; sh.gagal = ''; closeModal(); render('ljk'); };
   $('#ljkKos').onclick = () => tutup(''); $('#ljkOk').onclick = () => tutup([...document.querySelectorAll('#ljkOpts input:checked')].map(x => x.value).join(''));
 };

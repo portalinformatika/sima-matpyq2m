@@ -1180,13 +1180,10 @@ ACT.lapKor = el => {
 };
 ACT.lapBatal = el => {
   const sid = el.dataset.s, no = el.dataset.r, s = IX.sm[sid] || {};
-  confirmBox('Batalkan kirim laporan?', `Laporan ruang <b>${esc(no)}</b> · ${esc(s.label || '')} akan dibuka lagi. Data kehadiran yang sudah diisi tetap ada dan bisa diperbaiki, lalu <b>dikirim ulang</b>. Selama belum dikirim ulang, ruang ini tercatat <b>belum lapor</b>.`, 'Batalkan Kirim', async () => {
-    // Menunggu konfirmasi server dulu (tanpa ubah tampilan lebih dulu) agar tidak muncul "berhasil" lalu "gagal".
-    toast('Membatalkan kirim…');
-    const r = await rpc('laporan.batal', { id_periode: D.id_periode, id_sesi: sid, no_ruang: no });
-    if (!r.ok) { if (r.auth) return; return toast(/tidak dikenal/i.test(r.message || '') ? 'Server belum memakai versi terbaru, jadi fitur ini belum bisa. Minta Admin memasang backend terbaru (Apps Script → Deploy → Kelola deployment → Versi baru).' : (r.message || 'Gagal membatalkan. Coba lagi.'), 'bad', 9000); }
+  confirmBox('Batalkan kirim laporan?', `Laporan ruang <b>${esc(no)}</b> · ${esc(s.label || '')} akan dibuka lagi. Data kehadiran yang sudah diisi tetap ada dan bisa diperbaiki, lalu <b>dikirim ulang</b>. Selama belum dikirim ulang, ruang ini tercatat <b>belum lapor</b>.`, 'Batalkan Kirim', () => {
     D.laporan = D.laporan.filter(l => l.id_sesi + '|' + l.no_ruang !== sid + '|' + no); const pgw = !bolehKelola(); S.ab = null; S.ui.editing = false; closeModal(); buildIndex();
-    fetchBoot(true); toast('Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.', 'ok'); if (pgw) { abOpen(sid, no, false); go('plapor'); } else render('laporan');
+    enqueue('laporan.batal', { id_periode: D.id_periode, id_sesi: sid, no_ruang: no }, { persist: true, label: 'Batal kirim laporan', ok: () => fetchBoot(true) });
+    toast('Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.', 'ok'); if (pgw) { abOpen(sid, no, false); go('plapor'); } else render('laporan');
   }, true);
 };
 ACT.abBatal = () => { S.ab = null; S.ui.editing = false; closeModal(); };

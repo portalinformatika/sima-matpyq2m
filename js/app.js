@@ -2593,6 +2593,7 @@ function ljkCard(sh) {
   return `<div class="card ljk-sh ${sh.saved ? 'saved' : ''} ${perlu ? 'warn' : ''}">${perlu ? `<div class="ljk-warn"><b>${ic('alert')}Periksa dulu sebelum disimpan</b><ul>${sh.mutu.map(m => `<li>${esc(m)}</li>`).join('')}</ul><button class="btn ghost" data-act="ljkPeriksa" data-s="${sh.id}">${ic('check')}Sudah saya periksa</button></div>` : ''}<div class="ljk-top"><img class="ljk-th" src="${sh.thumb}" alt="Pratinjau ${esc(sh.file)}">
     <div class="ljk-meta"><label class="field"><span>Nomor Tes</span><input class="inp" inputmode="numeric" maxlength="6" value="${esc(sh.tes.replace(/[_]/g, ''))}" data-ch="ljkTes" data-s="${sh.id}" style="max-width:150px;font-family:monospace;font-size:18px"></label>
       <div><span class="pill">LJK ${LJK_DEF[ljkJ(sh.jenis)].nama}</span> ${I.ps ? `<b>${esc(I.ps.nama)}</b> · ${esc(I.ps.kode_kelas)}` : `<span class="pill A">${tesOk ? 'Nomor tes tidak terdaftar' : 'Nomor tes belum terbaca — ketik manual'}</span>`}</div>
+      ${I.ps ? '' : ljkPerbaikiNo(sh)}
       <div>${I.beda ? `<span class="pill A">Lembar ${LJK_DEF[ljkJ(sh.jenis)].nama}, tetapi kunci ${esc(ljkState().mapel)} ${esc(I.jj)} berjenis ${LJK_DEF[I.jk].nama} — tidak bisa disimpan. Ubah jenis kunci atau pilih mapel yang benar.</span> <button class="btn ghost" data-act="ljkKeKunci" data-j="${esc(I.jj)}" data-v="${ljkJ(sh.jenis)}">Ubah kunci ke ${LJK_DEF[ljkJ(sh.jenis)].nama}</button>` : I.skor ? `Pilihan: <b>${I.skor.pilihan}</b> (${I.skor.skor}/${I.skor.maks})` : I.ps ? `<span class="pill A">Kunci ${esc(ljkState().mapel)} ${esc(I.jj)} belum diisi</span>` : ''} ${cekN ? `<span class="pill A">${cekN} nomor perlu dicek</span>` : ''} ${dup ? '<span class="pill A">Nomor tes ganda di antrean</span>' : ''} ${st}</div></div>
     <button class="ibtn" data-act="ljkBuang" data-s="${sh.id}" aria-label="Buang lembar ini">${ic('x')}</button></div>
     ${ljkGridJwb(sh, I.kunci)}<p class="help" style="margin-top:6px">Hijau benar · merah salah · abu kosong · bingkai oranye = ganda/ragu (periksa). Ketuk nomor untuk mengoreksi.</p></div>`;
@@ -2708,6 +2709,32 @@ ACT.ljkKamera = async () => {
   };
   loop();
 };
+/* ---------- perbaiki nomor tes: saran terdekat + cari murid ---------- */
+function ljkSaran(tes) {
+  const t = String(tes || ''), R = ljkRoster().roster || [], out = [];
+  if (t.replace(/_/g, '').length < 3) return out;
+  R.forEach(r => {
+    const n = String(r.no_tes); if (n.length !== 6 || t.length > 6) return;
+    let d = 0, p = 0; for (let i = 0; i < 6; i++) { const c = t[i]; if (c === undefined) { d++; continue; } if (c === '_') continue; if (c !== n[i]) d++; }
+    if (d <= 2) out.push({ r, d });
+  });
+  out.sort((a, b) => a.d - b.d || String(a.r.nama).localeCompare(String(b.r.nama)));
+  const dekat = out.filter(x => x.d <= 1);
+  return (dekat.length ? dekat : out).slice(0, 4).map(x => x.r);
+}
+function ljkCari(q) {
+  q = String(q || '').trim().toLowerCase(); if (q.length < 2) return [];
+  return (ljkRoster().roster || []).filter(r => String(r.nama).toLowerCase().includes(q) || String(r.no_tes).includes(q)).slice(0, 6);
+}
+const ljkChipNo = (sh, r) => `<button type="button" class="btn ghost" style="font-size:14px;padding:6px 12px;margin:3px 6px 3px 0;text-align:left" data-act="ljkPakaiTes" data-s="${sh.id}" data-t="${esc(r.no_tes)}"><b class="mono" style="font-family:monospace">${esc(r.no_tes)}</b> · ${esc(r.nama)} <span style="opacity:.7">${esc(r.kode_kelas || '')}</span></button>`;
+function ljkPerbaikiNo(sh) {
+  const sa = ljkSaran(sh.tes);
+  return `<div class="ljk-fix" style="margin-top:8px">${sa.length ? `<div style="font-size:13px;font-weight:700;margin-bottom:4px">Mungkin maksudnya:</div><div>${sa.map(r => ljkChipNo(sh, r)).join('')}</div>` : ''}
+    <label class="field" style="margin-top:6px"><span>Cari murid (nama atau angka nomor tes)</span><input class="inp" type="search" autocomplete="off" placeholder="Contoh: Aisyah" value="${esc(sh.cari || '')}" data-in="ljkCari" data-s="${sh.id}"></label><div id="ljkCr-${sh.id}">${ljkCariHtml(sh)}</div></div>`;
+}
+const ljkCariHtml = sh => { const h = ljkCari(sh.cari); return h.length ? h.map(r => ljkChipNo(sh, r)).join('') : (String(sh.cari || '').trim().length >= 2 ? '<div style="font-size:13px;opacity:.75">Tidak ada murid yang cocok.</div>' : ''); };
+ACT.ljkPakaiTes = el => { const sh = ljkInit().sheets.find(x => x.id === el.dataset.s); if (sh) { sh.tes = el.dataset.t; sh.cari = ''; sh.saved = false; sh.gagal = ''; render('ljk'); } };
+INP.ljkCari = el => { const sh = ljkInit().sheets.find(x => x.id === el.dataset.s); if (sh) { sh.cari = el.value; const box = document.getElementById('ljkCr-' + sh.id); if (box) box.innerHTML = ljkCariHtml(sh); } };
 INP.ljkTes = el => { const sh = ljkInit().sheets.find(x => x.id === el.dataset.s); if (sh) { sh.tes = el.value.replace(/\D/g, '').slice(0, 6); sh.saved = false; sh.gagal = ''; render('ljk'); } };
 ACT.ljkBuang = el => { const L = ljkInit(); L.sheets = L.sheets.filter(x => x.id !== el.dataset.s); render('ljk'); };
 ACT.ljkKosongkan = () => { const L = ljkInit(); if (L.sheets.some(s => s.ok && !s.saved)) confirmBox('Kosongkan antrean?', 'Lembar yang belum disimpan akan dibuang.', 'Kosongkan', () => { L.sheets = []; render('ljk'); }, true); else { L.sheets = []; render('ljk'); } };

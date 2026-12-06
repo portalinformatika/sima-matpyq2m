@@ -2465,7 +2465,7 @@ function ljkThumb(cv, r) {
 /* ---------- skor (cermin persis ljkSkor_ di server) ---------- */
 const LJK_DEF = { NE: { n: 40, pg: 30, pgk: 5, nama: 'Non-Eksak' }, E: { n: 35, pg: 25, pgk: 5, nama: 'Eksak' } };
 const ljkJ = j => j === 'E' ? 'E' : 'NE';
-const ljkJenisRow = row => row ? ljkJ(String(row.jenis || '').toUpperCase()) : null;
+const ljkJenisRow = row => { if (!row) return null; const j = String(row.jenis || '').toUpperCase(); if (j === 'E' || j === 'NE') return j; return String(row.kunci || '').split('|').length === 35 ? 'E' : 'NE'; };
 function ljkSkor(jwb, kunci, jn) {
   const d = LJK_DEF[ljkJ(jn || (kunci.length === 35 ? 'E' : 'NE'))]; let pg = 0, pgk = 0, st = 0, maks = 0;
   for (let i = 0; i < d.n; i++) {
@@ -2555,6 +2555,7 @@ function ljkTabKunci(u) {
 }
 const ljkKunciRowSafe = u => ljkKunciRow(u.mapel, u.jenjang);
 INP.ljkJenj = el => { const u = ljkState(); u.jenjang = el.value; u.parsed = null; u.txt = ''; u.jenis = null; render('ljk'); };
+ACT.ljkKeKunci = el => { const u = ljkState(); u.tab = 'kunci'; u.jenjang = el.dataset.j || u.jenjang; u.jenis = ljkJ(el.dataset.v); u.txt = ''; u.parsed = null; render('ljk'); toast('Tempel kunci ' + LJK_DEF[u.jenis].n + ' soal untuk ' + u.mapel + ' ' + u.jenjang + ', lalu Simpan kunci.'); };
 ACT.ljkJenisPilih = el => { const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.jenis = ljkJ(el.dataset.v); u.parsed = null; render('ljk'); };
 INP.ljkJenis = el => { const u = ljkState(); u.txt = ($('#ljkTxt') || {}).value || u.txt; u.jenis = ljkJ(el.value); u.parsed = null; render('ljk'); };
 INP.ljkTxt = el => { ljkState().txt = el.value; };
@@ -2592,7 +2593,7 @@ function ljkCard(sh) {
   return `<div class="card ljk-sh ${sh.saved ? 'saved' : ''} ${perlu ? 'warn' : ''}">${perlu ? `<div class="ljk-warn"><b>${ic('alert')}Periksa dulu sebelum disimpan</b><ul>${sh.mutu.map(m => `<li>${esc(m)}</li>`).join('')}</ul><button class="btn ghost" data-act="ljkPeriksa" data-s="${sh.id}">${ic('check')}Sudah saya periksa</button></div>` : ''}<div class="ljk-top"><img class="ljk-th" src="${sh.thumb}" alt="Pratinjau ${esc(sh.file)}">
     <div class="ljk-meta"><label class="field"><span>Nomor Tes</span><input class="inp" inputmode="numeric" maxlength="6" value="${esc(sh.tes.replace(/[_]/g, ''))}" data-ch="ljkTes" data-s="${sh.id}" style="max-width:150px;font-family:monospace;font-size:18px"></label>
       <div><span class="pill">LJK ${LJK_DEF[ljkJ(sh.jenis)].nama}</span> ${I.ps ? `<b>${esc(I.ps.nama)}</b> · ${esc(I.ps.kode_kelas)}` : `<span class="pill A">${tesOk ? 'Nomor tes tidak terdaftar' : 'Nomor tes belum terbaca — ketik manual'}</span>`}</div>
-      <div>${I.beda ? `<span class="pill A">Lembar ${LJK_DEF[ljkJ(sh.jenis)].nama}, tetapi kunci ${esc(ljkState().mapel)} ${esc(I.jj)} berjenis ${LJK_DEF[I.jk].nama} — tidak bisa disimpan. Ubah jenis kunci atau pilih mapel yang benar.</span>` : I.skor ? `Pilihan: <b>${I.skor.pilihan}</b> (${I.skor.skor}/${I.skor.maks})` : I.ps ? `<span class="pill A">Kunci ${esc(ljkState().mapel)} ${esc(I.jj)} belum diisi</span>` : ''} ${cekN ? `<span class="pill A">${cekN} nomor perlu dicek</span>` : ''} ${dup ? '<span class="pill A">Nomor tes ganda di antrean</span>' : ''} ${st}</div></div>
+      <div>${I.beda ? `<span class="pill A">Lembar ${LJK_DEF[ljkJ(sh.jenis)].nama}, tetapi kunci ${esc(ljkState().mapel)} ${esc(I.jj)} berjenis ${LJK_DEF[I.jk].nama} — tidak bisa disimpan. Ubah jenis kunci atau pilih mapel yang benar.</span> <button class="btn ghost" data-act="ljkKeKunci" data-j="${esc(I.jj)}" data-v="${ljkJ(sh.jenis)}">Ubah kunci ke ${LJK_DEF[ljkJ(sh.jenis)].nama}</button>` : I.skor ? `Pilihan: <b>${I.skor.pilihan}</b> (${I.skor.skor}/${I.skor.maks})` : I.ps ? `<span class="pill A">Kunci ${esc(ljkState().mapel)} ${esc(I.jj)} belum diisi</span>` : ''} ${cekN ? `<span class="pill A">${cekN} nomor perlu dicek</span>` : ''} ${dup ? '<span class="pill A">Nomor tes ganda di antrean</span>' : ''} ${st}</div></div>
     <button class="ibtn" data-act="ljkBuang" data-s="${sh.id}" aria-label="Buang lembar ini">${ic('x')}</button></div>
     ${ljkGridJwb(sh, I.kunci)}<p class="help" style="margin-top:6px">Hijau benar · merah salah · abu kosong · bingkai oranye = ganda/ragu (periksa). Ketuk nomor untuk mengoreksi.</p></div>`;
 }

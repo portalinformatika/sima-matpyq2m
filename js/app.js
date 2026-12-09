@@ -177,12 +177,12 @@ const NAV = {
 };
 const NAV_PERAN = { 'Admin': ['dash', 'master', 'adm', 'jadwal', 'awas', 'cbt'], 'Waka Kurikulum': ['dash', 'ljkw', 'jadwal', 'awas', 'cbt'], 'Kepala Sekolah': ['dash', 'awas', 'cbtk'] };
 const VIEW_PERAN = {
-  'Admin': ['dash', 'periode', 'peserta', 'kelas', 'ruang', 'pengguna', 'pembagian', 'kursi', 'cetak', 'ljk', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pengaturan'],
+  'Admin': ['dash', 'periode', 'peserta', 'kelas', 'ruang', 'pengguna', 'pembagian', 'kursi', 'cetak', 'ljk', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pengaturan', 'survei'],
   'Waka Kurikulum': ['dash', 'ljk', 'jadwal', 'pawas', 'laporan', 'rekap', 'susulan', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun', 'pjadwal', 'plapor', 'priwayat'],
   'Kepala Sekolah': ['dash', 'laporan', 'rekap', 'susulan', 'cbtnilai', 'pakun'],
   'Pengawas': ['pjadwal', 'plapor', 'priwayat', 'ljk', 'cbtpaket', 'cbtsoal', 'cbtnilai', 'cbtpantau', 'pakun']
 };
-const JUDUL = { ljk: 'Koreksi LJK', cbtpaket: 'CBT · Paket Ujian', cbtsoal: 'CBT · Bank Soal', cbtnilai: 'CBT · Nilai & Laporan', cbtpantau: 'CBT · Pantau & Reset', dash: 'Dashboard', periode: 'Periode Asesmen', peserta: 'Data Peserta', kelas: 'Kode Kelas', ruang: 'Ruang Tes', pengguna: 'Akun & PIN', pembagian: 'Pembagian Peserta', kursi: 'Kursi & Denah', cetak: 'Cetak Dokumen', jadwal: 'Sesi & Mapel', pawas: 'Pengawas Ruang', laporan: 'Laporan Sesi', rekap: 'Rekap & Grafik', susulan: 'Rekap Susulan', pengaturan: 'Pengaturan', pjadwal: 'Jadwal Saya', plapor: 'Lapor Kehadiran', priwayat: 'Riwayat Laporan', pakun: 'Akun' };
+const JUDUL = { ljk: 'Koreksi LJK', cbtpaket: 'CBT · Paket Ujian', cbtsoal: 'CBT · Bank Soal', cbtnilai: 'CBT · Nilai & Laporan', cbtpantau: 'CBT · Pantau & Reset', dash: 'Dashboard', periode: 'Periode Asesmen', peserta: 'Data Peserta', kelas: 'Kode Kelas', ruang: 'Ruang Tes', pengguna: 'Akun & PIN', pembagian: 'Pembagian Peserta', kursi: 'Kursi & Denah', cetak: 'Cetak Dokumen', jadwal: 'Sesi & Mapel', pawas: 'Pengawas Ruang', laporan: 'Laporan Sesi', rekap: 'Rekap & Grafik', susulan: 'Rekap Susulan', pengaturan: 'Pengaturan', survei: 'Survei Kepuasan', pjadwal: 'Jadwal Saya', plapor: 'Lapor Kehadiran', priwayat: 'Riwayat Laporan', pakun: 'Akun' };
 const NAV_PGW = [['pjadwal', 'Jadwal', 'cal'], ['plapor', 'Lapor', 'clip'], ['priwayat', 'Riwayat', 'list'], ['cbtpaket', 'CBT', 'edit'], ['pakun', 'Akun', 'user']];
 function buildNav() {
   if (isPgw()) { const nv = NAV_PGW.slice(); if (S.me.mapel_ljk && S.me.mapel_ljk.length) nv.splice(4, 0, ['ljk', 'Koreksi', 'check']); $('#bnav').innerHTML = nv.map(n => `<button data-act="go" data-v="${n[0]}" data-nav="${n[0]}">${ic(n[2])}<span>${n[1]}</span></button>`).join(''); return; }
@@ -190,7 +190,7 @@ function buildNav() {
   $('#nav').innerHTML = `<div class="nav-h">MENU</div>` + ((NAV_PERAN[S.me.peran] || ['dash']).concat(wakaPgw() ? ['tugas'] : [])).map(k => NAV[k]).map(n => n.id
     ? `<button class="nav" data-act="go" data-v="${n.id}" data-nav="${n.id}">${ic(n.i)}<span>${n.t}</span></button>`
     : `<div class="grp ${open[n.g] ? 'open' : ''}"><button class="nav" data-act="grp" data-g="${n.g}" aria-expanded="${!!open[n.g]}">${ic(n.i)}<span>${kepsek && n.g === 'awas' ? 'Laporan' : n.t}</span>${ic('chev').replace('class="ic"', 'class="ic chev"')}</button><div class="sub">${n.s.map(x => `<button class="nav" data-act="go" data-v="${x[0]}" data-nav="${x[0]}"><span>${x[1]}</span></button>`).join('')}</div></div>`).join('')
-    + `<div class="nav-h">LAINNYA</div>` + (isAdmin() ? `<button class="nav" data-act="go" data-v="pengaturan" data-nav="pengaturan">${ic('cog')}<span>Pengaturan</span></button>` : `<button class="nav" data-act="go" data-v="pakun" data-nav="pakun">${ic('user')}<span>Akun Saya</span></button>`) + `<button class="nav" data-act="logout">${ic('out')}<span>Keluar</span></button>`;
+    + `<div class="nav-h">LAINNYA</div>` + (isAdmin() ? `<button class="nav" data-act="go" data-v="pengaturan" data-nav="pengaturan">${ic('cog')}<span>Pengaturan</span></button><button class="nav" data-act="go" data-v="survei" data-nav="survei">${ic('star')}<span>Survei Kepuasan</span></button>` : `<button class="nav" data-act="go" data-v="pakun" data-nav="pakun">${ic('user')}<span>Akun Saya</span></button>`) + `<button class="nav" data-act="logout">${ic('out')}<span>Keluar</span></button>`;
 }
 function ensureSections() {
   const ids = VIEW_PERAN[S.me.peran] || ['dash'];
@@ -421,6 +421,7 @@ async function fetchBoot(silent, pid) {
   const first = !D; D = r.data; S.me = D.me; buildIndex(); store.set('sadira_boot_' + S.me.id, D);
   if (first || !S.view) { buildNav(); ensureSections(); showApp(); go(viewAwal()); }
   else { render(S.view); if (S.me.wajib_ganti) forcePin(); }
+  if (typeof surveiCek === 'function') surveiCek();
   return true;
 }
 async function afterLogin(d) {
@@ -2788,5 +2789,90 @@ ACT.ljkExcel = async () => {
   const u = ljkState(), rows = ljkNilaiRows(u); if (!rows.length) return toast('Belum ada nilai untuk diekspor.', 'bad');
   try { await lib('xlsx'); const head = ['No Tes', 'Nama', 'Kelas', 'Skor PG', 'Skor PGK', 'Skor S/TS', 'Skor', 'Maks', 'Nilai Pilihan', 'Nilai Essay', 'Nilai Akhir'], body = rows.map(r => [r.no_tes, r.nama, r.kelas, r.skor_pg, r.skor_pgk, r.skor_st, r.skor, r.maks, r.pilihan, r.essay, r.akhir]);
     const ws = XLSX.utils.aoa_to_sheet([head].concat(body)); ws['!cols'] = [10, 30, 9, 8, 9, 9, 7, 7, 12, 11, 11].map(x => ({ wch: x })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Nilai LJK'); XLSX.writeFile(wb, 'nilai-ljk-' + u.mapel.replace(/[^A-Z0-9]+/g, '-') + '.xlsx'); } catch (e) { toast(e.message, 'bad'); }
+};
+
+/* ============================================================
+   Survei kepuasan aplikasi (v2.10.0)
+   - Popup bintang + deskripsi + saran untuk staf (bukan Murid) saat survei diaktifkan Admin.
+   - Admin: aktif/nonaktif kapan saja, "ronde baru", lihat hasil, ekspor Excel.
+   ============================================================ */
+const SV_LABEL = ['', 'Sangat kurang', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'];
+function svSnoozeKey() { return 'sima_sv_snooze_' + (S.me ? S.me.id : ''); }
+function surveiCek() {
+  try {
+    if (!S.me || S.me.peran === 'Murid' || !D || S.me.wajib_ganti) return;
+    const P = D.pengaturan || {};
+    if (P.survei_aktif !== 'Y' || D.survei_sudah || $('#modal') || S.svShown === P.survei_ronde) return;
+    const z = store.get(svSnoozeKey());
+    if (z && z.ronde === P.survei_ronde && z.sampai > Date.now()) return;
+    setTimeout(() => { if (!$('#modal') && !D.survei_sudah) surveiBuka(); }, 800);
+  } catch (e) { }
+}
+function svBintang(n) {
+  return [1, 2, 3, 4, 5].map(i => `<button type="button" class="sv-star ${i <= n ? 'on' : ''}" data-act="svBintang" data-v="${i}" aria-label="${i} bintang, ${SV_LABEL[i]}" aria-pressed="${i === n}">${ic('star')}</button>`).join('');
+}
+function surveiBuka() {
+  S.sv = { n: 0 }; S.svShown = ((D && D.pengaturan) || {}).survei_ronde;
+  modal({
+    title: 'Survei Kepuasan SIMA', sticky: true, noFocus: true,
+    body: `<p class="help" style="margin-top:0">Bagaimana pengalaman Ustadz/Ustadzah memakai aplikasi ini? Jawaban Anda membantu kami memperbaikinya.</p>
+      <div class="sv-stars" id="svStars" role="group" aria-label="Penilaian bintang">${svBintang(0)}</div>
+      <div class="sv-lbl" id="svLbl" aria-live="polite">Ketuk bintang untuk menilai</div>
+      <div class="field"><label for="svDesk">Ceritakan pengalaman Anda (opsional)</label><textarea id="svDesk" rows="3" maxlength="600" placeholder="Apa yang terasa mudah atau sulit?"></textarea></div>
+      <div class="field"><label for="svSaran">Saran perbaikan (opsional)</label><textarea id="svSaran" rows="3" maxlength="600" placeholder="Fitur atau perubahan yang Anda harapkan"></textarea></div>`,
+    foot: `<button class="btn ghost" data-act="svNanti">Nanti saja</button><button class="btn" id="svKirim" data-act="svKirim" disabled>${ic('send')}Kirim</button>`
+  });
+}
+ACT.svBintang = el => {
+  const n = parseInt(el.dataset.v, 10); if (!S.sv) S.sv = {}; S.sv.n = n;
+  $('#svStars').innerHTML = svBintang(n); $('#svLbl').textContent = n + ' dari 5 · ' + SV_LABEL[n];
+  const b = $('#svKirim'); if (b) b.disabled = false;
+};
+ACT.svNanti = () => {
+  const P = (D && D.pengaturan) || {};
+  store.set(svSnoozeKey(), { ronde: P.survei_ronde, sampai: Date.now() + 12 * 3600e3 }); closeModal();
+};
+ACT.svKirim = async el => {
+  const n = S.sv && S.sv.n; if (!n) return toast('Pilih bintang dulu.', 'bad');
+  el.disabled = true;
+  const r = await rpc('survei.kirim', { bintang: n, deskripsi: $('#svDesk').value, saran: $('#svSaran').value });
+  if (!r.ok) { el.disabled = false; return toast(r.message, 'bad'); }
+  D.survei_sudah = true; closeModal(); toast('Terima kasih atas penilaian Anda 🙏', 'ok');
+};
+
+/* ---- Admin: kelola & hasil ---- */
+VIEWS.survei = () => {
+  const P = (D && D.pengaturan) || {}, aktif = P.survei_aktif === 'Y', H = S.svh;
+  let hasil = '<p class="help">Memuat hasil…</p>';
+  if (H) {
+    const n = H.rows.length, rata = n ? H.rows.reduce((a, r) => a + r.bintang, 0) / n : 0;
+    const dist = [5, 4, 3, 2, 1].map(b => { const c = H.rows.filter(r => r.bintang === b).length; return `<div class="sv-bar"><span>${b} ${ic('star')}</span><i><u style="width:${n ? Math.round(c * 100 / n) : 0}%"></u></i><b>${c}</b></div>`; }).join('');
+    hasil = `<div class="sum"><div class="stat" style="background:var(--soft)"><b>${n ? rata.toFixed(1) : '-'}</b><span>RATA-RATA ★</span></div><div class="stat" style="background:var(--soft)"><b>${n}</b><span>RESPONDEN</span></div><div class="stat" style="background:var(--soft)"><b>${H.total ? Math.round(n * 100 / H.total) : 0}%</b><span>DARI ${H.total} STAF</span></div></div>
+      <div class="sv-dist">${dist}</div>
+      ${n ? `<div class="tblwrap"><table class="tbl tbl-sm"><thead><tr><th>Nama</th><th>★</th><th>Pengalaman</th><th>Saran</th></tr></thead><tbody>${H.rows.map(r => `<tr><td><b>${esc(r.nama)}</b><br><small>${esc(r.peran)}</small></td><td>${r.bintang}</td><td>${esc(r.deskripsi) || '-'}</td><td>${esc(r.saran) || '-'}</td></tr>`).join('')}</tbody></table></div>
+      <button class="btn ghost" data-act="svXls" style="margin-top:10px">${ic('file')}Unduh Excel</button>` : '<p class="help">Belum ada jawaban pada ronde ini.</p>'}`;
+  }
+  return `<div class="card"><div class="card-h"><h3>Survei Kepuasan Aplikasi</h3><span class="pill ${aktif ? 'H' : 'A'}">${aktif ? 'Aktif' : 'Nonaktif'}</span></div>
+    <p class="help" style="margin-top:0">Saat aktif, Admin, Waka, Kepala Sekolah, dan guru akan melihat popup penilaian bintang satu kali per ronde (bisa ditunda dengan “Nanti saja”). Murid tidak ikut.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="svToggle" data-v="${aktif ? 'N' : 'Y'}">${aktif ? 'Matikan survei' : 'Aktifkan survei'}</button>
+    <button class="btn ghost" data-act="svBaru">${ic('plus')}Mulai ronde baru</button></div></div>
+    <div class="card" style="margin-top:16px"><div class="card-h"><h3>Hasil ronde ini</h3><button class="btn ghost" data-act="svMuat">Muat ulang</button></div>${hasil}</div>`;
+};
+AFTER.survei = () => { if (!S.svh && !S.svBusy) ACT.svMuat(); };
+ACT.svMuat = async () => {
+  S.svBusy = true; const r = await rpc('survei.hasil', {}); S.svBusy = false;
+  if (!r.ok) return toast(r.message, 'bad'); S.svh = r.data; if (S.view === 'survei') render('survei');
+};
+async function svAtur(p, msg) {
+  const r = await rpc('survei.atur', p); if (!r.ok) return toast(r.message, 'bad');
+  D.pengaturan = Object.assign({}, D.pengaturan, r.data); if (p.baru) D.survei_sudah = false;
+  S.svh = null; toast(msg, 'ok'); render('survei');
+}
+ACT.svToggle = el => svAtur({ aktif: el.dataset.v }, el.dataset.v === 'Y' ? 'Survei diaktifkan' : 'Survei dimatikan');
+ACT.svBaru = () => confirmBox('Mulai ronde baru?', 'Semua orang akan diminta mengisi lagi. Jawaban ronde sebelumnya tetap tersimpan di sheet Survei.', 'Mulai', () => svAtur({ aktif: 'Y', baru: true }, 'Ronde baru dimulai'));
+ACT.svXls = async () => {
+  try { await lib('xlsx'); } catch (e) { return toast(e.message, 'bad'); }
+  const rows = [['Nama', 'Peran', 'Bintang', 'Pengalaman', 'Saran', 'Waktu']].concat(S.svh.rows.map(r => [r.nama, r.peran, r.bintang, r.deskripsi, r.saran, r.waktu]));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Survei'); XLSX.writeFile(wb, 'Survei-Kepuasan-SIMA.xlsx');
 };
 

@@ -249,3 +249,16 @@ body.cbt-guru .inp{font-size:16px}
 .ljk-cam-msg{position:absolute;left:12px;right:12px;bottom:calc(96px + var(--safe-b));text-align:center;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:12px;font-size:14px;z-index:2} .ljk-cam-msg.ok{background:rgba(15,120,80,.85)} .ljk-cam-msg.warn{background:rgba(190,100,20,.9)} .ljk-cam-msg.bad{background:rgba(180,40,30,.9)}
 .ljk-shutter{position:absolute;bottom:calc(20px + var(--safe-b));left:50%;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);z-index:2;cursor:pointer} .ljk-cam.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.55;z-index:3}
 @media (max-width:520px){.ljk-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+/* Survei kepuasan */
+.sv-stars{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}
+.sv-star{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.sv-star .ic{width:30px;height:30px}
+.sv-star.on{color:#E8A400;border-color:#E8A400;background:#FFF6D9} .sv-star.on .ic{fill:currentColor}
+.sv-lbl{text-align:center;font-weight:700;color:var(--muted);margin-bottom:14px;min-height:22px}
+.sv-dist{display:grid;gap:6px;margin:14px 0}
+.sv-bar{display:grid;grid-template-columns:48px 1fr 32px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.sv-bar span{display:inline-flex;align-items:center;gap:2px} .sv-bar .ic{width:14px;height:14px;fill:#E8A400;stroke:#E8A400}
+.sv-bar i{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;display:block} .sv-bar u{display:block;height:100%;background:var(--teal);text-decoration:none}
+.sv-bar b{text-align:right}
+@media (max-width:380px){.sv-star{width:46px;height:46px}}

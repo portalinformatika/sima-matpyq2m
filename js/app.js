@@ -2776,12 +2776,25 @@ function ljkTabNilai(u) {
 }
 INP.ljkKelas = el => { ljkState().kelas = el.value; render('ljk'); };
 ACT.ljkRefresh = () => ljkMuat(true);
-INP.ljkEssay = async el => {
+/** Essay: tampil langsung (optimistik), disimpan berurutan satu-satu di latar belakang; gagal → dikembalikan + pesan jelas. */
+function ljkAkhirCell(id, o) { const c = document.getElementById('ak-' + id); if (c) c.innerHTML = '<b>' + (o.akhir === '' ? '–' : o.akhir) + '</b>' + (o._wait ? ' <small class="help">menyimpan…</small>' : ''); }
+INP.ljkEssay = el => {
   const u = ljkState(), L = ljkInit(), id = el.dataset.id, v = el.value.trim().replace(',', '.'), o = L.nilai.find(x => x.id_peserta === id && String(x.mapel).toUpperCase() === u.mapel); if (!o) return;
   if (v !== '' && (isNaN(Number(v)) || Number(v) < 0 || Number(v) > 100)) { toast('Nilai essay harus 0–100.', 'bad'); el.value = o.essay; return; }
-  const r = await rpc('ljk.essay', { id_periode: D.id_periode, mapel: u.mapel, id_peserta: id, essay: v });
-  if (!r.ok) { if (!r.auth) toast(r.message || 'Gagal menyimpan essay.', 'bad'); el.value = o.essay; return; }
-  o.essay = v === '' ? '' : Number(v); o.akhir = r.data.akhir; const c = document.getElementById('ak-' + id); if (c) c.innerHTML = '<b>' + (o.akhir === '' ? '–' : o.akhir) + '</b>';
+  const mapel = u.mapel, lamaE = o.essay, lamaA = o.akhir;
+  o.essay = v === '' ? '' : Number(v); o.akhir = ljkAkhir(o.pilihan, o.essay); o._wait = (o._wait || 0) + 1; ljkAkhirCell(id, o);
+  L.eq = (L.eq || Promise.resolve()).then(async () => {
+    const r = await rpc('ljk.essay', { id_periode: D.id_periode, mapel, id_peserta: id, essay: v });
+    o._wait--;
+    if (r.ok) { if (!o._wait) o.akhir = r.data.akhir; }
+    else {
+      o.essay = lamaE; o.akhir = lamaA;
+      if (!r.auth) { toast(r.message || 'Gagal menyimpan essay.', 'bad'); if (/belum dipindai/.test(r.message || '')) await ljkMuat(true); }
+      if (S.view === 'ljk') render('ljk');
+      return;
+    }
+    ljkAkhirCell(id, o);
+  });
 };
 ACT.ljkHapus = el => { const u = ljkState(), id = el.dataset.id, o = ljkInit().nilai.find(x => x.id_peserta === id && String(x.mapel).toUpperCase() === u.mapel); if (!o) return; const ps = ljkPsId(id);
   confirmBox('Hapus nilai?', 'Nilai LJK ' + esc(ps.nama || id) + ' (' + esc(u.mapel) + ') akan dihapus. Lembar bisa dipindai ulang.', 'Hapus', async () => { const r = await rpc('ljk.hapus', { id_periode: D.id_periode, mapel: u.mapel, id_peserta: id }); if (!r.ok) return r.auth ? 0 : toast(r.message || 'Gagal menghapus.', 'bad'); await ljkMuat(true); toast('Nilai dihapus.'); }, true); };

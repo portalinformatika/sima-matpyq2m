@@ -1442,13 +1442,17 @@ ACT.imDry = el => imporJalan(true, el); ACT.imRun = el => imporJalan(false, el);
 
 /* ============ PENGAWAS (HP-first) ============ */
 function mapelRuang(sid, no) { const jj = [...new Set((IX.penR[no] || []).map(x => (IX.pm[x.id_peserta] || {}).jenjang))]; return mapelSesi(sid, jj); }
+const pjSembunyi = () => { try { return localStorage.getItem('sima_pj_sembunyi') === '1'; } catch (e) { return false; } };
+INP.pjSembunyi = el => { try { localStorage.setItem('sima_pj_sembunyi', el.checked ? '1' : '0'); } catch (e) { } render('pjadwal'); };
 VIEWS.pjadwal = () => {
   const t = tugasSaya(), now = todayStr() + ' ' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()), nx = t.find(x => !IX.lap[x.id_sesi + '|' + x.no_ruang] && (x.sesi.tanggal + ' ' + x.sesi.jam_selesai) >= now);
   const card = x => { const l = IX.lap[x.id_sesi + '|' + x.no_ruang]; return `<button class="tugas ${nx === x ? 'next' : ''}" data-act="pBuka" data-s="${esc(x.id_sesi)}" data-r="${esc(x.no_ruang)}"><div style="display:flex;gap:8px;align-items:center"><h4 style="flex:1">Ruang ${esc(x.no_ruang)} · ${esc(x.sesi.label || 'Sesi')}</h4>${l ? pill('H', 'Terkirim') : laporTerkunci(x.id_sesi, x.no_ruang) ? pill('mute', 'Terkunci') : (nx === x ? pill('U', 'Berikutnya') : pill('mute', 'Belum'))}</div><div class="help">${esc(tglPanjang(x.sesi.tanggal))} · ${esc(x.sesi.jam_mulai)}–${esc(x.sesi.jam_selesai)}</div><div style="margin-top:4px;font-weight:700">${esc(mapelRuang(x.id_sesi, x.no_ruang))}</div><div class="help">${(IX.penR[x.no_ruang] || []).length} peserta${laporTerkunci(x.id_sesi, x.no_ruang) ? ' · laporan ' + infoKunci(x.sesi).toLowerCase() : ''}</div></button>`; };
   if (!t.length) return `<div class="card">${kosong('cal', 'Belum ada tugas pengawasan untuk Anda pada periode ini.')}</div>`;
-  const grp = {}; t.forEach(x => (grp[x.sesi.tanggal] = grp[x.sesi.tanggal] || []).push(x));
-  return (nx ? `<div class="card" style="margin-bottom:16px;background:var(--teal);color:#10302D"><div style="font-weight:800;letter-spacing:1px;font-size:12px">TUGAS BERIKUTNYA</div><div class="big">Ruang ${esc(nx.no_ruang)}</div><div style="font-weight:700">${esc(tglPanjang(nx.sesi.tanggal))} · ${esc(nx.sesi.jam_mulai)}–${esc(nx.sesi.jam_selesai)}</div>${laporTerkunci(nx.id_sesi, nx.no_ruang) ? `<div class="help" style="margin-top:10px;color:#10302D;font-weight:700">${ic('clock')}Laporan dibuka saat sesi dimulai (${esc(nx.sesi.jam_mulai)})</div>` : `<button class="btn block" style="margin-top:12px;background:#10302D;color:#fff" data-act="pBuka" data-s="${esc(nx.id_sesi)}" data-r="${esc(nx.no_ruang)}">${ic('clip')}Mulai Lapor</button>`}</div>` : '')
-    + Object.keys(grp).sort().map(d => `<h3 style="margin:18px 4px 10px;font-size:15px;color:var(--muted)">${esc(tglPanjang(d))}</h3>${grp[d].map(card).join('')}`).join('');
+  const lewat = x => (x.sesi.tanggal + ' ' + x.sesi.jam_selesai) < now, sembunyi = pjSembunyi(), nLewat = t.filter(lewat).length, tt = sembunyi ? t.filter(x => !lewat(x)) : t;
+  const grp = {}; tt.forEach(x => (grp[x.sesi.tanggal] = grp[x.sesi.tanggal] || []).push(x));
+  const bar = nLewat ? `<div class="card" style="margin-bottom:12px;padding:10px 14px"><label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600"><input type="checkbox" style="width:22px;height:22px" data-ch="pjSembunyi" ${sembunyi ? 'checked' : ''}> Sembunyikan jadwal yang sudah lewat <span class="help" style="font-weight:400">(${nLewat})</span></label></div>` : '';
+  return bar + (nx ? `<div class="card" style="margin-bottom:16px;background:var(--teal);color:#10302D"><div style="font-weight:800;letter-spacing:1px;font-size:12px">TUGAS BERIKUTNYA</div><div class="big">Ruang ${esc(nx.no_ruang)}</div><div style="font-weight:700">${esc(tglPanjang(nx.sesi.tanggal))} · ${esc(nx.sesi.jam_mulai)}–${esc(nx.sesi.jam_selesai)}</div>${laporTerkunci(nx.id_sesi, nx.no_ruang) ? `<div class="help" style="margin-top:10px;color:#10302D;font-weight:700">${ic('clock')}Laporan dibuka saat sesi dimulai (${esc(nx.sesi.jam_mulai)})</div>` : `<button class="btn block" style="margin-top:12px;background:#10302D;color:#fff" data-act="pBuka" data-s="${esc(nx.id_sesi)}" data-r="${esc(nx.no_ruang)}">${ic('clip')}Mulai Lapor</button>`}</div>` : '')
+    + (!tt.length ? `<div class="card">${kosong('cal', 'Semua jadwal sudah lewat dan disembunyikan.')}</div>` : '') + Object.keys(grp).sort().map(d => `<h3 style="margin:18px 4px 10px;font-size:15px;color:var(--muted)">${esc(tglPanjang(d))}</h3>${grp[d].map(card).join('')}`).join('');
 };
 const laporTerkunci = (sid, no) => laporKunci() && !IX.lap[sid + '|' + no] && !sesiMulai(IX.sm[sid]);
 const infoKunci = s => `Dibuka ${tglKK(s.tanggal)} ${s.jam_mulai}`;
@@ -2799,9 +2803,15 @@ INP.ljkEssay = el => {
 ACT.ljkHapus = el => { const u = ljkState(), id = el.dataset.id, o = ljkInit().nilai.find(x => x.id_peserta === id && String(x.mapel).toUpperCase() === u.mapel); if (!o) return; const ps = ljkPsId(id);
   confirmBox('Hapus nilai?', 'Nilai LJK ' + esc(ps.nama || id) + ' (' + esc(u.mapel) + ') akan dihapus. Lembar bisa dipindai ulang.', 'Hapus', async () => { const r = await rpc('ljk.hapus', { id_periode: D.id_periode, mapel: u.mapel, id_peserta: id }); if (!r.ok) return r.auth ? 0 : toast(r.message || 'Gagal menghapus.', 'bad'); await ljkMuat(true); toast('Nilai dihapus.'); }, true); };
 ACT.ljkExcel = async () => {
-  const u = ljkState(), rows = ljkNilaiRows(u); if (!rows.length) return toast('Belum ada nilai untuk diekspor.', 'bad');
-  try { await lib('xlsx'); const head = ['No Tes', 'Nama', 'Kelas', 'Skor PG', 'Skor PGK', 'Skor S/TS', 'Skor', 'Maks', 'Nilai Pilihan', 'Nilai Essay', 'Nilai Akhir'], body = rows.map(r => [r.no_tes, r.nama, r.kelas, r.skor_pg, r.skor_pgk, r.skor_st, r.skor, r.maks, r.pilihan, r.essay, r.akhir]);
-    const ws = XLSX.utils.aoa_to_sheet([head].concat(body)); ws['!cols'] = [10, 30, 9, 8, 9, 9, 7, 7, 12, 11, 11].map(x => ({ wch: x })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Nilai LJK'); XLSX.writeFile(wb, 'nilai-ljk-' + u.mapel.replace(/[^A-Z0-9]+/g, '-') + '.xlsx'); } catch (e) { toast(e.message, 'bad'); }
+  const u = ljkState(), L = ljkInit(), ada = ljkNilaiRows(u);
+  // Satu kelas utuh: semua murid jenjang yang mapelnya punya kunci (atau sudah ada nilainya), yang belum dikoreksi dibiarkan kosong.
+  const jj = new Set(L.kunci.filter(k => String(k.mapel).toUpperCase() === u.mapel).map(k => k.jenjang)); ada.forEach(o => jj.add(ljkJenjangPs(ljkPsId(o.id_peserta)) || o.jenjang));
+  const nl = {}; ada.forEach(o => { nl[o.id_peserta] = o; });
+  const rows = ljkRoster().roster.filter(r => jj.has(ljkJenjangPs(r)) && (!u.kelas || r.kode_kelas === u.kelas)).map(r => ({ no_tes: r.no_tes, nama: r.nama, kelas: r.kode_kelas || '', o: nl[r.id_peserta] }))
+    .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || String(a.nama).localeCompare(String(b.nama)));
+  if (!rows.length) return toast('Belum ada murid untuk diekspor.', 'bad');
+  try { await lib('xlsx'); const head = ['No Tes', 'Nama', 'Kelas', 'Nilai Pilihan', 'Nilai Essay', 'Nilai Akhir'], v = x => x == null ? '' : x, body = rows.map(r => [r.no_tes, r.nama, r.kelas, v(r.o && r.o.pilihan), v(r.o && r.o.essay), v(r.o && r.o.akhir)]);
+    const ws = XLSX.utils.aoa_to_sheet([head].concat(body)); ws['!cols'] = [10, 32, 9, 13, 12, 12].map(x => ({ wch: x })); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Nilai LJK'); XLSX.writeFile(wb, 'nilai-ljk-' + u.mapel.replace(/[^A-Z0-9]+/g, '-') + '.xlsx'); } catch (e) { toast(e.message, 'bad'); }
 };
 
 /* ============================================================

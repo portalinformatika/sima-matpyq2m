@@ -2513,9 +2513,10 @@ const ljkHintMapel = mp => { const r = ((S.ljk && S.ljk.kunci) || []).filter(k =
 function ljkState() { return S.ui.ljk = Object.assign({ tab: 'kunci', mapel: '', jenjang: 'XII', kelas: '', txt: '', parsed: null, jenis: null }, S.ui.ljk || {}); }
 function ljkInit() { if (!S.ljk) S.ljk = { sheets: [], kunci: [], nilai: [], roster: [], bobot: LJK_BOBOT, pid: null, loaded: false, busy: '' }; return S.ljk; }
 async function ljkMuat(paksa) {
-  const L = ljkInit(); if (!D || (L.pid === D.id_periode && L.loaded && !paksa) || L.memuat) return; L.memuat = true;
-  const r = await rpc('ljk.data', { id_periode: D.id_periode }); L.memuat = false;
-  if (r.ok) { L.kunci = r.data.kunci || []; L.nilai = r.data.nilai || []; L.bobot = r.data.bobot || LJK_BOBOT; L.roster = r.data.roster || []; L._rn = -1; L.pid = D.id_periode; L.loaded = true; }
+  const L = ljkInit(), mp = ljkState().mapel || ''; if (!D || (L.pid === D.id_periode && L.loaded && L.mapelMuat === mp && !paksa)) return; if (L.memuat) { L.ulang = true; return; } L.memuat = true;
+  const r = await rpc('ljk.data', { id_periode: D.id_periode, mapel: mp }); L.memuat = false;
+  if (r.ok) { L.kunci = r.data.kunci || []; L.nilai = r.data.nilai || []; L.bobot = r.data.bobot || LJK_BOBOT; L.roster = r.data.roster || []; L._rn = -1; L.pid = D.id_periode; L.mapelMuat = mp; L.loaded = true; }
+  if (L.ulang) { L.ulang = false; if ((ljkState().mapel || '') !== mp) return ljkMuat(true); }
   else if (!r.auth) toast(r.message || 'Gagal memuat data LJK.', 'bad');
   if (S.view === 'ljk') render('ljk');
 }
@@ -2530,7 +2531,7 @@ const ljkJenjangPs = ps => ps ? (ps.jenjang || jenjangKelas(ps.kode_kelas)) : ''
 
 VIEWS.ljk = () => {
   const u = ljkState(), L = ljkInit(); const ml = ljkMapelList(); if (!u.mapel || ml.indexOf(u.mapel) < 0) u.mapel = ml[0] || '';
-  if (!L.loaded || L.pid !== D.id_periode) ljkMuat();
+  if (!L.loaded || L.pid !== D.id_periode || L.mapelMuat !== (u.mapel || '')) ljkMuat();
   const tab = (t, n, i) => `<button class="btn ${u.tab === t ? '' : 'ghost'}" data-act="ljkTab" data-t="${t}" aria-pressed="${u.tab === t}">${ic(i)}${n}</button>`;
   const sel = `<label class="field"><span>Mata pelajaran</span><select class="inp" data-ch="ljkMapel">${ml.map(m => `<option ${m === u.mapel ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>`;
   if (!ml.length) return `<div class="card">${kosong('edit', isPgw() ? 'Belum ada mapel yang ditugaskan kepada akun Anda. Hubungi Admin (menu Akun &amp; PIN).' : 'Belum ada mata pelajaran. Isi dulu menu Jadwal Tes → Sesi & Mapel.')}</div>`;
@@ -2541,7 +2542,7 @@ VIEWS.ljk = () => {
     ${u.tab === 'kunci' ? ljkTabKunci(u) : u.tab === 'pindai' ? ljkTabPindai(u) : ljkTabNilai(u)}`;
 };
 ACT.ljkTab = el => { ljkState().tab = el.dataset.t; render('ljk'); };
-INP.ljkMapel = el => { const u = ljkState(); u.mapel = el.value; u.parsed = null; u.txt = ''; u.jenis = null; render('ljk'); };
+INP.ljkMapel = el => { const u = ljkState(); u.mapel = el.value; u.parsed = null; u.txt = ''; u.jenis = null; ljkInit().nilai = []; ljkInit().loaded = false; render('ljk'); };
 
 /* ----- Tab 1: Kunci ----- */
 function ljkGridKunci(arr, err) {
